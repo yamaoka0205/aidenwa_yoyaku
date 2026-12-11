@@ -133,7 +133,7 @@ a:hover .dl__a{translate:0 2px}
 .sol-orbit{position:absolute;inset:0;margin:0;padding:0;list-style:none;z-index:3}
 .sol-orbit li{position:absolute;left:50%;top:50%;width:132px;margin:0;transform:rotate(calc(var(--i)*45deg)) translateY(-268px) rotate(calc(var(--i)*-45deg));display:flex;flex-direction:column;align-items:center;gap:6px}
 .sol-orbit img{width:100px;height:100px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25))}
-.sol-orbit span{display:none}
+.sol-orbit span{display:block;font-size:13px;font-weight:700;line-height:1.2;letter-spacing:var(--ls-tight);font-feature-settings:"palt";color:#f7f7f7;text-align:center;white-space:nowrap;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 .sol-copy{margin-top:48px;display:flex;flex-direction:column;align-items:center}
 .sol-copy__row{display:flex;align-items:center;gap:14px}
 .sol-copy__row p{font-size:32px;font-weight:700;line-height:44.8px;letter-spacing:-.64px;border-bottom:2px dotted #f7f7f7}

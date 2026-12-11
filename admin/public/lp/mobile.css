@@ -76,13 +76,14 @@ main{gap:4px;padding-bottom:100px}
 .issues__ic{width:168px;height:168px}
 .issues h3{margin-top:18px;font-size:15px;line-height:1.4}
 .sol-head{margin-top:72px}
-.sol-circle{width:361px;height:337px;margin:40px auto 0;min-height:0}
-.sol-marquee{left:-541px;top:90px;width:1444px}
-.sol-glass,.sol-rings{left:-234.5px;top:-247px;width:830px;height:830px}
+.sol-circle{width:361px;height:380px;margin:40px auto 0;min-height:0;overflow:visible}
+.sol-marquee{left:-541px;top:100px;width:1444px}
+.sol-glass,.sol-rings{left:-234.5px;top:-235px;width:830px;height:830px}
 .sol-hub__brand{font-size:22px}
 .sol-hub__sub{font-size:12px}
-.sol-orbit li{width:88px;transform:rotate(calc(var(--i)*45deg)) translateY(-128px) rotate(calc(var(--i)*-45deg))}
-.sol-orbit img{width:72px;height:72px}
+.sol-orbit li{width:92px;margin-left:-46px;transform:rotate(calc(var(--i)*45deg)) translateY(-132px) rotate(calc(var(--i)*-45deg));gap:4px}
+.sol-orbit img{width:56px;height:56px}
+.sol-orbit span{font-size:10px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .sol-copy{margin-top:40px;padding:0 16px}
 .sol-copy__row p{font-size:18px;line-height:1.3}
 .sol-copy h2{font-size:16px;line-height:1.4;text-align:center}
@@ -131,10 +132,21 @@ main{gap:4px;padding-bottom:100px}
 .cta-band{flex-direction:column;align-items:flex-start;gap:16px}
 .split.faq{flex-direction:column}
 .faq__head{width:100%}
-.ftr{min-height:0;gap:40px}
+.ftr{min-height:0;gap:32px;padding-bottom:120px!important}
 .ftr__top{flex-direction:column;align-items:stretch;gap:20px}
-.ftr__btns{flex-direction:column}
-.ftr__nav{flex-wrap:wrap;gap:12px}
+.ftr__btns{flex-direction:column;width:100%}
+.ftr__btns .btn-outline--ftr,.ftr__btns .cta-blue{width:100%;max-width:100%}
+.cta-blue{width:100%!important;height:56px}
+.cta-blue>img{width:96px;height:56px}
+.ftr__bottom{flex-direction:column;align-items:stretch;gap:28px}
+.ftr__nav{display:flex;flex-direction:row!important;flex-wrap:wrap;gap:8px 16px;margin:0}
+.ftr__nav li{list-style:none}
+.ftr__nav a{display:inline-block;font-size:13px;line-height:1.4;white-space:nowrap}
+.ftr__right{width:100%!important;max-width:100%}
+.ftr__mark-text{font-size:28px!important;margin:0 0 16px;line-height:1.2}
+.ftr__legal{margin-top:0!important;flex-wrap:wrap;height:auto!important;gap:8px 0;row-gap:12px}
+.ftr__legal .vdiv{margin:0 12px}
+.ftr__legal .copy{margin-left:0;width:100%;margin-top:8px}
 
 /* floating banner → bottom bar style */
 .fb{left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:393px;margin:0 auto;transform:none}
