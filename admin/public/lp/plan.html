@@ -26,18 +26,49 @@
 <section class="subhero">
   <div class="subhero__inner">
     <div class="lbl"><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Plan</span></div>
-    <h1>わかりやすい料金</h1>
-    <p>基本料と通話の従量だけ。初期費用は0円、申し込み時のカード登録も不要です。</p>
+    <h1>料金は2つだけ</h1>
+    <p>毎月の支払いは <strong>基本料 ＋ 通話料</strong>。初期費用0円、申し込み時のカード登録も不要です（税別）。</p>
   </div>
 </section>
 
 <section class="panel pad plan">
-  <div class="plans plans--simple">
+  <div class="price-sum" aria-label="料金の仕組み">
+    <div class="price-sum__eq">
+      <div class="price-sum__part">
+        <span class="price-sum__k">基本料</span>
+        <span class="price-sum__v"><span class="num">¥3,000</span><small>/月</small></span>
+        <span class="price-sum__s">店舗あたり・固定</span>
+      </div>
+      <span class="price-sum__op" aria-hidden="true">＋</span>
+      <div class="price-sum__part">
+        <span class="price-sum__k">通話料</span>
+        <span class="price-sum__v"><span class="num">¥50</span><small>/分</small></span>
+        <span class="price-sum__s">使った分だけ</span>
+      </div>
+      <span class="price-sum__op price-sum__op--eq" aria-hidden="true">＝</span>
+      <div class="price-sum__part price-sum__part--total">
+        <span class="price-sum__k">その月の請求</span>
+        <span class="price-sum__v price-sum__v--sm">基本＋通話</span>
+        <span class="price-sum__s">通話0分なら基本料のみ</span>
+      </div>
+    </div>
+    <div class="price-ex">
+      <p class="price-ex__h">目安例（税別）</p>
+      <ul>
+        <li><span>通話なし</span><strong class="num">¥3,000</strong><em>/月</em></li>
+        <li><span>月60分（1日約2分）</span><strong class="num">¥6,000</strong><em>/月</em></li>
+        <li><span>月120分（1日約4分）</span><strong class="num">¥9,000</strong><em>/月</em></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="plans plans--simple plans--breakdown">
     <div class="pl">
+      <p class="pl__role">内訳 1</p>
       <h3>基本料</h3>
-      <div class="pl__tag"><span>店舗あたり</span>の月額</div>
+      <div class="pl__tag"><span>店舗あたり</span>の月額固定</div>
       <div class="pl__price"><span class="y">¥</span><span class="n num">3,000</span><span class="m">/月</span></div>
-      <p class="pl__note">税別。予約台帳・店舗設定・管理画面を含む基本利用料です。</p>
+      <p class="pl__note">予約台帳・店舗設定・管理画面を含む基本利用料です。</p>
       <div class="pl__grp"><p class="pl__gh">含まれるもの</p><ul>
         <li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">予約台帳（タイムライン）</span></span></li>
         <li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">手動予約登録</span></span></li>
@@ -45,21 +76,23 @@
         <li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">店舗ごとのデータ分離</span></span></li>
         <li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">初期費用 0円</span></span></li>
       </ul></div>
-      <a class="pl__cta" href="/apply">無料で申し込む</a>
     </div>
     <div class="pl">
+      <p class="pl__role">内訳 2</p>
       <h3>通話料</h3>
-      <div class="pl__tag"><span>使った分だけ</span></div>
+      <div class="pl__tag"><span>使った分だけ</span>加算</div>
       <div class="pl__price"><span class="y">¥</span><span class="n num">50</span><span class="m">/分</span></div>
-      <p class="pl__note">税別。AI電話受付の従量課金です。1分未満は1分、通話のない月は0円。</p>
+      <p class="pl__note">AI電話受付の従量課金です。1分未満は1分、通話のない月は0円。</p>
       <div class="pl__grp"><p class="pl__gh">ポイント</p><ul>
         <li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">予約・問い合わせの着信対応</span></span></li>
         <li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">必要時の人間への引き継ぎ</span></span></li>
         <li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">申し込み時カード不要</span></span></li>
         <li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">運営承認後に利用開始</span></span></li>
       </ul></div>
-      <a class="pl__cta" href="/apply">無料で申し込む</a>
     </div>
+  </div>
+  <div class="plan__actions">
+    <a class="pl__cta pl__cta--inline" href="/apply">無料で申し込む</a>
   </div>
 </section>
 

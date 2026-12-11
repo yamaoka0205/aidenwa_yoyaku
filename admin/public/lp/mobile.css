@@ -114,6 +114,20 @@ main{gap:4px;padding-bottom:100px}
 .story,.support,.plan,.faq,.cta-band,.ftr,.subpage{height:auto!important;padding:56px 24px!important}
 .story--product .stories,.sup--product,.plans--simple,.subgrid{grid-template-columns:1fr!important;gap:12px}
 .plans--simple .pl:first-child,.plans--simple .pl:last-child{border-radius:8px;border:1px solid var(--line)}
+.plan__lead{margin-top:12px;font-size:14px;line-height:1.7;padding:0 4px}
+.price-sum{margin-top:24px;padding:20px 16px;border-radius:10px}
+.price-sum__eq{flex-direction:column;align-items:stretch;gap:0}
+.price-sum__part{padding:14px 8px}
+.price-sum__op{width:100%;height:28px;font-size:18px}
+.price-sum__v{font-size:26px}
+.price-ex ul{grid-template-columns:1fr;gap:8px}
+.price-ex li{flex-direction:row;justify-content:space-between;align-items:baseline;padding:12px 14px;gap:8px}
+.price-ex li span{text-align:left;flex:1}
+.price-ex li strong{font-size:18px}
+.plan__actions{margin-top:24px;flex-direction:column;gap:16px}
+.pl__cta--inline{width:100%}
+.plans--breakdown{margin-top:20px}
+.pl__role{font-size:11px}
 .cta-band{flex-direction:column;align-items:flex-start;gap:16px}
 .split.faq{flex-direction:column}
 .faq__head{width:100%}
