@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&family=Inter:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 <div class="page">
@@ -20,10 +21,31 @@
     <li><a href="faq.html">よくある質問</a></li>
     <li><a href="/login">ログイン</a></li>
   </ul><a class="hdr__btn" href="/apply">無料で申し込む</a></nav>
+  <button class="burger" type="button" aria-label="メニューを開く" aria-controls="mobileMenu" aria-expanded="false"><i></i><i></i></button>
 </header>
+<div class="menu" id="mobileMenu" hidden>
+  <div class="menu__ov" data-menu-close></div>
+  <div class="menu__panel" role="dialog" aria-modal="true" aria-label="メニュー">
+    <button class="menu__close" type="button" aria-label="メニューを閉じる" data-menu-close><i></i><i></i></button>
+    <ul class="mnav">
+      <li><a href="#issue" data-menu-close>課題</a></li>
+      <li><a href="feature.html" data-menu-close>機能</a></li>
+      <li><a href="plan.html" data-menu-close>料金</a></li>
+      <li><a href="faq.html" data-menu-close>よくある質問</a></li>
+      <li><a href="/login" data-menu-close>ログイン</a></li>
+      <li><a href="/apply" data-menu-close>無料で申し込む</a></li>
+    </ul>
+  </div>
+</div>
 <main id="top">
 
 <section class="hero">
+  <div class="device" aria-hidden="false">
+    <div class="device__screen" id="heroScreen" aria-label="予約台帳画面">
+      <img class="device__shot" src="assets/img/product/yoyaku-ledger-ui.jpg" alt="予約台帳の画面イメージ">
+    </div>
+    <img class="device__frame" src="assets/img/apple/macbook-pro-14-silver.png" width="3860" height="2540" alt="MacBook Pro">
+  </div>
   <div class="hero__copy">
     <h1 class="hero__title">電話の予約を、<br>台帳にそのまま。</h1>
     <ul class="hero__list">
@@ -39,12 +61,6 @@
       <p class="k">料金の目安（税別）</p>
       <p class="v">基本 3,000円／月 ＋ 通話 50円／分<br>初期費用 0円・申し込み時カード不要</p>
     </div>
-  </div>
-  <div class="device" aria-hidden="false">
-    <div class="device__screen" id="heroScreen" aria-label="予約台帳画面">
-      <img class="device__shot" src="assets/img/product/yoyaku-ledger-ui.jpg" alt="予約台帳の画面イメージ">
-    </div>
-    <img class="device__frame" src="assets/img/apple/macbook-pro-14-silver.png" width="3860" height="2540" alt="MacBook Pro">
   </div>
 </section>
 
@@ -218,6 +234,16 @@
 document.querySelectorAll('.tg__btn').forEach(btn=>btn.addEventListener('click',()=>{const t=btn.parentElement;const o=t.classList.toggle('open');btn.setAttribute('aria-expanded',o);
   document.querySelector('.faq').classList.toggle('is-open',!!document.querySelector('.tg.open'));}));
 (()=>{const fb=document.getElementById('fb');document.getElementById('fbToggle').onclick=()=>fb.classList.toggle('is-min');})();
+(()=>{
+  const menu=document.getElementById('mobileMenu');
+  const burger=document.querySelector('.burger');
+  if(!menu||!burger) return;
+  const open=()=>{menu.hidden=false;requestAnimationFrame(()=>menu.classList.add('open'));burger.setAttribute('aria-expanded','true');document.body.style.overflow='hidden';};
+  const close=()=>{menu.classList.remove('open');burger.setAttribute('aria-expanded','false');document.body.style.overflow='';setTimeout(()=>{if(!menu.classList.contains('open')) menu.hidden=true;},300);};
+  burger.addEventListener('click',()=>menu.classList.contains('open')?close():open());
+  menu.querySelectorAll('[data-menu-close]').forEach(el=>el.addEventListener('click',close));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape') close();});
+})();
 </script>
 </body>
 </html>

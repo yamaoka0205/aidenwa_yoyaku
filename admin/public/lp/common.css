@@ -47,6 +47,7 @@ a:hover .dl__a{translate:0 2px}
 .hdr__nav li a:hover{opacity:.6}
 .hdr__btn{display:grid;place-items:center;width:150px;height:38px;border-radius:999px;background:var(--blue);color:#f6f6f6;font-size:14px;font-weight:600;letter-spacing:-.28px;transition:opacity .3s}
 .hdr__btn:hover{opacity:.8}
+.burger,.menu{display:none}
 
 /* ===== hero ===== */
 .hero{position:relative;height:904px;margin-top:-4px;border-radius:0 0 12px 12px;overflow:hidden;color:#f7f7f7;background:#222 url(assets/img/s-2880x1800_v-frms_webp_8a28aed5-b282-4b36-b5e4-ce0a643d1eac_regular.webp) center/cover no-repeat}
