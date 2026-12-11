@@ -13,10 +13,8 @@
 
 ## デモ用ログイン（Cognito）
 
-```
-メール: demo@sakura.local
-パスワード: Demo-pass-2026!
-```
+デモ用ユーザーは `scripts/setup_cognito_admin.py` / `scripts/seed_demo_admin.py` で作成する。  
+認証情報はスクリプト実行時の出力か、ローカルのメモにだけ置き、リポジトリや画面には書かない。
 
 ```bash
 python3 scripts/setup_cognito_admin.py   # User Pool / デモユーザー
