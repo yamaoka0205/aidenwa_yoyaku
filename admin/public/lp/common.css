@@ -68,12 +68,11 @@ a:hover .dl__a{translate:0 2px}
 .hero__badge img{width:303px;height:55px}
 .hero__badge .n1{margin-top:15px;font-size:10px;font-weight:700;line-height:10px;letter-spacing:.1px;color:rgba(247,247,247,.8)}
 .hero__badge .n2{margin-top:6px;font-size:8px;font-weight:700;line-height:8px;letter-spacing:.08px;color:rgba(247,247,247,.8);white-space:nowrap}
-/* device mockup */
-.device{position:absolute;left:653px;top:92px;width:1039px}
-.device__frame{width:100%;height:auto;aspect-ratio:2078/1465}
-.device__layer{position:absolute;inset:0;display:flex;justify-content:center;align-items:center}
-.device__screen{position:relative;width:86%;height:79.5%;border-radius:10px 10px 0 0;overflow:hidden}
-.device__screen video{display:block;width:100%;height:100%;object-fit:contain}
+/* device mockup — Apple Design Resources Product Bezel (MacBook Pro 14") */
+.device{position:absolute;left:620px;top:110px;width:900px}
+.device__frame{position:relative;z-index:2;width:100%;height:auto;aspect-ratio:3860/2540;display:block;pointer-events:none}
+.device__screen{position:absolute;z-index:1;left:10.829%;top:13.858%;width:78.316%;height:74.764%;overflow:hidden;background:#0a0a0a;border-radius:8px}
+.device__screen video,.device__shot{display:block;width:100%;height:100%;object-fit:cover}
 .device__toggle{position:absolute;left:7px;bottom:7px;width:24px;height:24px;border-radius:50%;background:#fff;color:#222;display:grid;place-items:center}
 .device__toggle span{width:12px;height:12px}
 .ic-play{display:none}
@@ -130,15 +129,19 @@ a:hover .dl__a{translate:0 2px}
 .cta-doc--sol .cta-doc__label{margin-right:auto}
 .dl--sol{margin-right:25px!important}
 
-/* ===== benefits ===== */
-.benefit{overflow:visible}
-.b1{height:569px;z-index:1}
-.b2{height:611px;z-index:2}
-.b1__img{position:absolute;left:-137px;top:52px;width:975px;height:465px}
-.b2__img{position:absolute;left:664px;top:-80px;width:995px;height:691px;z-index:2;pointer-events:none}
-.benefit__txt{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center;width:815px}
-.b1 .benefit__txt{left:625px;top:88px}
-.b2 .benefit__txt{left:0;top:109px}
+/* ===== benefits (official Apple bezel + screen image) ===== */
+.benefit{overflow:visible;position:relative}
+.b1{height:620px;z-index:1}
+.b2{height:620px;z-index:2}
+.mac-mock{position:absolute;width:720px}
+.mac-mock__frame{position:relative;z-index:2;width:100%;height:auto;aspect-ratio:3860/2540;display:block;pointer-events:none}
+.mac-mock__screen{position:absolute;z-index:1;left:10.829%;top:13.858%;width:78.316%;height:74.764%;overflow:hidden;background:#0a0a0a;border-radius:8px}
+.mac-mock__screen img{display:block;width:100%;height:100%;object-fit:cover}
+.mac-mock--left{left:-40px;top:40px}
+.mac-mock--right{right:-40px;top:20px;left:auto}
+.benefit__txt{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center;width:560px}
+.b1 .benefit__txt{left:740px;top:88px}
+.b2 .benefit__txt{left:64px;top:109px}
 .benefit h2{margin-top:24px;font-size:40px;font-weight:700;letter-spacing:-.4px;color:var(--ink2);line-height:52px;display:flex;flex-direction:column;align-items:center}
 .benefit h2 .l2{display:flex;align-items:flex-end}
 .benefit h2 .hl{color:var(--blue);border-bottom:3px dotted var(--blue);line-height:48px}
@@ -330,7 +333,6 @@ a:hover .dl__a{translate:0 2px}
 .num{font-family:Inter,var(--ff)}
 
 .hdr__logo{font-size:18px;font-weight:800;letter-spacing:-.03em;color:#f7f7f7;line-height:1}
-.device__screen{background:#0a0a0a}
 
 /* ===== product overrides ===== */
 .hero__title{width:486px;font-size:42px;font-weight:800;line-height:1.25;letter-spacing:-.03em;color:#f7f7f7;text-wrap:balance}
@@ -394,10 +396,6 @@ a:hover .dl__a{translate:0 2px}
 .faq + .faq{margin-top:4px}
 .dark--short .issues{margin-top:64px;height:auto;padding-bottom:8px}
 .dark--short .issues h3{margin-top:24px;margin-bottom:8px}
-.b1,.b2{height:auto;min-height:520px;padding:80px 0}
-.benefit__txt{position:relative;left:auto!important;top:auto!important;margin-left:auto;margin-right:64px;width:min(520px,46%)}
-.b2 .benefit__txt{margin-left:64px;margin-right:auto}
-.b1__img,.b2__img{opacity:.9}
 .ftr{height:auto;min-height:420px;padding:64px 64px 48px;display:flex;flex-direction:column;gap:64px}
 .ftr__bottom{position:static;left:auto;right:auto;top:auto}
 .ftr__mark-text{margin-bottom:24px}
@@ -411,16 +409,20 @@ a:hover .dl__a{translate:0 2px}
   .plans--simple{grid-template-columns:1fr}
   .plans--simple .pl:first-child,.plans--simple .pl:last-child{border-radius:10px;border:1px solid var(--line)}
   .subgrid,.sup--product,.story--product .stories{grid-template-columns:1fr}
-  .benefit__txt{width:min(640px,90%);margin:40px auto!important}
-  .b1__img,.b2__img{display:none}
-  .cta-band{flex-direction:column;align-items:flex-start}
+  .mac-mock{position:relative;left:auto!important;right:auto!important;top:auto!important;width:min(640px,92%);margin:0 auto 24px}
+  .benefit__txt{position:relative!important;left:auto!important;top:auto!important;width:min(640px,90%);margin:0 auto!important}
+  .b1,.b2{height:auto;padding:48px 0 64px}
+    .cta-band{flex-direction:column;align-items:flex-start}
   .faq__head{width:100%}
   .split.faq{flex-direction:column}
 }
 
 /* product screen inside MacBook */
-.device__screen{background:#fff}
 .device__shot{width:100%;height:100%;object-fit:cover;display:block}
 .feat__lg>img{object-fit:cover;background:#fff}
-.b1__img,.b2__img{object-fit:cover;border-radius:12px}
 .issues__ic{border-radius:50%;background:#f7f7f7}
+
+/* feature large: official bezel */
+.mac-mock--feat{position:relative;width:100%;left:auto;top:auto;right:auto;margin:0}
+.feat__lg .mac-mock--feat{margin-bottom:0}
+.feat__lg>img{display:none}
