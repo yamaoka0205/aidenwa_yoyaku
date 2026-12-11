@@ -154,8 +154,9 @@ a:hover .dl__a{translate:0 2px}
 .feature{height:1372px}
 .feat{margin-top:64px;display:grid;grid-template-columns:repeat(4,304px);gap:32px}
 .feat__lg{grid-column:span 2;display:flex;flex-direction:column}
-.feat__lg img{width:640px;height:360px;border-radius:8px 8px 0 0;object-fit:cover}
-.feat__lg>div{height:178px;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:32px 32px 0 33px}
+.feat__lg .mac-mock--feat{width:640px;max-width:100%}
+.feat__lg .mac-mock__screen img{width:100%;height:100%;border-radius:0;object-fit:cover}
+.feat__lg>div:not(.mac-mock){height:178px;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:32px 32px 0 33px}
 .feat__lg h3{font-size:28px;font-weight:700;line-height:39.2px}
 .feat__lg p{margin-top:16px;font-size:16px;font-weight:500;line-height:28.8px;letter-spacing:-.32px}
 .feat__sm{height:225px;border:1px solid var(--line);border-radius:8px;padding:24px}
