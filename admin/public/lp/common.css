@@ -131,9 +131,9 @@ a:hover .dl__a{translate:0 2px}
 .sol-hub__brand{font-size:40px;font-weight:700;color:#fff;line-height:1.2}
 .sol-hub__sub{margin-top:10px;font-size:15px;font-weight:500;color:rgba(247,247,247,.75);letter-spacing:.04em}
 .sol-orbit{position:absolute;inset:0;margin:0;padding:0;list-style:none;z-index:3}
-.sol-orbit li{position:absolute;left:50%;top:50%;width:132px;margin:0;transform:rotate(calc(var(--i)*45deg)) translateY(-268px) rotate(calc(var(--i)*-45deg));display:flex;flex-direction:column;align-items:center;gap:6px}
+.sol-orbit li{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;transform:rotate(calc(var(--i)*45deg)) translateY(-268px) rotate(calc(var(--i)*-45deg));display:flex;align-items:center;justify-content:center}
 .sol-orbit img{width:100px;height:100px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25))}
-.sol-orbit span{display:block;font-size:13px;font-weight:700;line-height:1.2;letter-spacing:var(--ls-tight);font-feature-settings:"palt";color:#f7f7f7;text-align:center;white-space:nowrap;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.sol-orbit span{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);display:block;font-size:13px;font-weight:700;line-height:1.2;letter-spacing:var(--ls-tight);font-feature-settings:"palt";color:#f7f7f7;text-align:center;white-space:nowrap;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 .sol-copy{margin-top:48px;display:flex;flex-direction:column;align-items:center}
 .sol-copy__row{display:flex;align-items:center;gap:14px}
 .sol-copy__row p{font-size:32px;font-weight:700;line-height:44.8px;letter-spacing:-.64px;border-bottom:2px dotted #f7f7f7}
@@ -443,7 +443,7 @@ a:hover .dl__a{translate:0 2px}
   .plans--simple .pl:first-child,.plans--simple .pl:last-child{border-radius:10px;border:1px solid var(--line)}
   .subgrid,.sup--product,.story--product .stories{grid-template-columns:1fr}
   .sol-circle{width:min(756px,100%);height:auto;min-height:520px}
-  .sol-orbit li{width:96px}
+  .sol-orbit li{width:76px;height:76px;margin:-38px 0 0 -38px}
   .sol-orbit img{width:76px;height:76px}
   .sol-hub__brand{font-size:28px}
     .mac-angle{position:relative;left:auto!important;right:auto!important;top:auto!important;width:min(640px,92%);margin:0 auto 24px}
