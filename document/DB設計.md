@@ -2,7 +2,23 @@
 
 - 対象：予約管理システム未導入の小規模飲食店向け AI電話受付・予約管理SaaS
 - 方針：アクセスパターン先行。最初から `tenantId` で分離し、後から機能を足してもキー設計を壊さない。
-- 最終更新：2026年11月14日
+- テーブル名：`BookingApp`（環境変数 `BOOKING_TABLE_NAME`）
+- 最終更新：2026年12月11日（実装コードと照合）
+
+---
+
+## 0. いまの実装状況（ざっくり）
+
+| エンティティ | 実装 | 主な用途 |
+|---|---|---|
+| `INBOUND#` | 済 | 電話／WebRTC 着信先 → 店舗 |
+| `PROFILE` / `HOURS#` / `TABLE#` / `FAQ#` | 済 | 店舗設定・空席判定・FAQ |
+| `RES#` / `SLOT#` | 済 | 予約本体と二重予約防止 |
+| `MEMBERSHIP#` / `EMAIL#` | 済 | 管理画面ログイン（Cognito sub ↔ 店舗） |
+| `APPLICATION#` | 済 | 公開申し込み → 運営承認 → テナント作成 |
+| `CALL#` / `USAGE#` | 未〜薄 | 通話履歴・課金集計（設計のみ／今後） |
+
+コードの入口：`src/booking/db.py`（読み取り）、`confirm.py`（予約確定トランザクション）、`applications.py`（申し込み）。
 
 ---
 
@@ -101,6 +117,7 @@ SK = <ENTITY>#<自然な並びキー>
 | `CALL#` | 通話履歴 |
 | `USAGE#` | 利用量明細／日次集計 |
 | `MEMBERSHIP#` | ユーザーの店舗所属 |
+| `EMAIL#` | メール → Cognito userId の対応表 |
 | `APPLICATION#` | 店舗セルフ申し込み |
 | `IDEMPOTENCY#` | API再送防止（任意） |
 
@@ -177,7 +194,7 @@ SK = <ENTITY>#<自然な並びキー>
 |---|---|---|
 | PK | S | `TENANT#<tenantId>` |
 | SK | S | `HOURS#<dow>`（`mon`…`sun` または `holiday`） |
-| entityType | S | `BUSINESS_HOURS` |
+| entityType | S | `HOURS`（実装どおり。設計初期案の `BUSINESS_HOURS` は使っていない） |
 | openTime | S | `11:00` |
 | closeTime | S | `22:00` |
 | isClosed | BOOL | 定休日なら true |
@@ -320,11 +337,24 @@ AI回答用の知識を後から増やしても、店舗PK配下に足すだけ�
 | role | S | `tenant_admin` / `tenant_staff` |
 | tenantId | S | |
 | userId | S | Cognito sub 等 |
+| displayName | S | 任意 |
 | status | S | `active` / `invited` / `disabled` |
 
 運営者（複数テナントの参照や申し込み承認を行う）は特定の店舗に所属しないため、`MEMBERSHIP` では表さない。Cognito のグループ（例：`operators`）で判定する。
 
-### 5.9 店舗セルフ申し込み（完成系）
+### 5.8.1 メール → ユーザー解決（実装済）
+
+申し込み承認時に Cognito ユーザーを作ったあと、メールから userId を引くための対応表。
+
+| 属性 | 型 | 説明 |
+|---|---|---|
+| PK | S | `EMAIL#<email小文字>` |
+| SK | S | `USER` |
+| entityType | S | `EMAIL_LOOKUP` |
+| userId | S | Cognito sub |
+| email | S | |
+
+### 5.9 店舗セルフ申し込み（実装済）
 
 | 属性 | 型 | 説明 |
 |---|---|---|
@@ -353,7 +383,14 @@ AI回答用の知識を後から増やしても、店舗PK配下に足すだけ�
 3. `TENANT#.../PROFILE` 等を作成し、申し込みを `approved` に更新  
 4. 申し込み者に `MEMBERSHIP` を付与  
 
-初期MVPではこのエンティティを使わず、運営者が直接 `PROFILE` を作る。
+承認時の副作用（`applications.py`）：
+
+1. `PROFILE` / 曜日 `HOURS#` / 卓 `TABLE#` をシード  
+2. Cognito ユーザー作成（ハンドラ側）  
+3. `EMAIL#` + `MEMBERSHIP#` を Put  
+4. 申し込みを `approved` に更新（`GSI2PK` も更新）
+
+デモ店（`t_demo_001`）はシードスクリプトで直接 `PROFILE` 等を投入する経路も残している。
 
 ---
 
@@ -497,30 +534,19 @@ reservationId: 01JB...
 
 ---
 
-## 10. MVPで最初に作る範囲
+## 10. MVP範囲と実装マップ
 
-必須：
-
-1. `PROFILE`（`inboundId` と `transferPhoneNumber`）＋着信先の対応表 `INBOUND#`  
-2. `HOURS#`（営業時間・最終受付の判定に必要。シードで投入）  
-3. `TABLE#`  
-4. `RES#`  
-5. `SLOT#`  
-6. 予約確定の `TransactWriteItems`  
-
-電話接続時に追加：
-
-7. `FAQ#`（店舗情報の質問に答えるために必要。シードで投入）  
-8. `CALL#`（`callerNumber` / `calledNumber` を含む）  
-
-管理画面時に追加：
-
-9. `MEMBERSHIP#`  
-10. `HOURS#` / `FAQ#` の編集（設定画面）  
-
-完成系で追加：
-
-11. `APPLICATION#`（申し込み）＋運営者承認フロー  
+| # | 項目 | 状態 |
+|---|---|---|
+| 1 | `PROFILE` + `INBOUND#` | 済 |
+| 2 | `HOURS#` | 済（シード／設定画面） |
+| 3 | `TABLE#` | 済 |
+| 4 | `RES#` / `SLOT#` + `TransactWriteItems` | 済 |
+| 5 | `FAQ#` | 済 |
+| 6 | `MEMBERSHIP#` / `EMAIL#` + Cognito | 済 |
+| 7 | `APPLICATION#` + 運営承認 | 済 |
+| 8 | `CALL#`（通話履歴の本格保存） | 今後 |
+| 9 | `USAGE#`（課金集計） | 今後 |
 
 ---
 
@@ -548,8 +574,15 @@ reservationId: 01JB...
 
 ---
 
-## 13. 関連ドキュメント
+## 13. 関連コード・ドキュメント
 
-- 開発順：`道.md`  
-- 企画：`作りたいもの.md`  
-- 市場調査：`市場調査.md`
+| 種別 | パス |
+|---|---|
+| テーブルアクセス | `src/booking/db.py` |
+| 空席判定 | `src/booking/availability.py` |
+| 予約確定 | `src/booking/confirm.py` |
+| 申し込み／承認 | `src/booking/applications.py` |
+| 認証・所属 | `src/booking/auth.py` |
+| 店舗設定更新 | `src/booking/store_view.py` |
+| 開発順 | `document/道.md` |
+| 企画 | `document/作りたいもの.md` |
