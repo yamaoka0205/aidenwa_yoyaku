@@ -814,7 +814,7 @@ button {
 }
 
 .st-inner {
-  width: min(1312px, calc(100% - 48px));
+  width: min(1312px, calc(100% - 128px));
   margin: 0 auto;
   padding: 80px 0;
 }
@@ -839,21 +839,28 @@ button {
 
 .st-hero {
   position: relative;
+  display: flex;
+  flex-direction: column;
   background: #222 url(/lp/hero-bg.webp) center / cover no-repeat;
   color: var(--st-hero-ink);
   border-radius: 0 0 12px 12px;
-  min-height: 900px;
+  height: 900px;
   padding: 0 0 80px;
+  overflow: hidden;
+  box-shadow: none;
 }
 
 .st-header {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 5;
   background: transparent;
 }
 
 .st-header-inner {
-  width: min(1312px, calc(100% - 48px));
+  width: min(1312px, calc(100% - 128px));
   margin: 0 auto;
   padding: 22px 0;
   display: flex;
@@ -918,22 +925,25 @@ button {
 }
 
 .st-hero-inner {
-  width: min(1312px, calc(100% - 48px));
-  margin: 40px auto 0;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 146px 0 0;
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 620px;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
 }
 
 .st-hero-copy {
-  width: min(45%, 520px);
+  width: 45.35%;
   flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 22px;
+  gap: 28px;
   z-index: 2;
   animation: st-rise 0.7s ease-out both;
 }
@@ -1057,19 +1067,21 @@ button {
 }
 
 .st-hero-visual {
-  flex: 1 1 auto;
+  flex: none;
+  width: 54.65%;
   min-width: 0;
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-items: flex-start;
 }
 
 .st-macbook {
   position: relative;
-  width: min(118%, 1039px);
-  margin-right: -12%;
-  margin-top: -40px;
-  filter: drop-shadow(0 28px 48px rgba(0, 0, 0, 0.35));
+  width: 72.15vw;
+  max-width: 1039px;
+  margin-top: -58px;
+  margin-left: -4%;
+  filter: none;
 }
 
 .st-macbook.is-hero {
@@ -1104,21 +1116,85 @@ button {
 }
 
 .st-stats-inner {
-  padding: 56px 0;
+  padding: 56px 0 80px;
   text-align: center;
 }
 
-.st-stats-inner p {
-  margin: 0;
-  font-size: clamp(20px, 2.6vw, 28px);
+.st-stats-inner > p {
+  margin: 0 0 48px;
+  font-size: clamp(22px, 2.8vw, 40px);
   font-weight: 700;
-  line-height: 1.6;
+  line-height: 1.45;
   color: var(--st-ink);
 }
 
 .st-stats-inner strong {
   color: var(--st-blue);
-  font-size: 1.15em;
+  font-size: 1em;
+}
+
+.st-case-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  text-align: left;
+}
+
+.st-case {
+  border: 1px solid var(--st-line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: none;
+}
+
+.st-case-top {
+  background: var(--st-blue);
+  color: #fff;
+  padding: 28px 22px 32px;
+  min-height: 160px;
+}
+
+.st-case-eyebrow {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.st-case-top h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.st-case-top em {
+  font-style: normal;
+  border-bottom: 2px dashed rgba(255, 255, 255, 0.85);
+}
+
+.st-case-bottom {
+  padding: 20px 22px;
+  background: #fff;
+}
+
+.st-case-bottom p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--st-ink);
+}
+
+.st-case-bottom p::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 999px;
+  background: var(--st-blue);
+  vertical-align: middle;
 }
 
 .st-issue {
@@ -1144,12 +1220,21 @@ button {
 }
 
 .st-issue h2,
+.st-solution h2,
+.st-benefit-copy h2,
+.st-feature h2,
+.st-flow h2,
+.st-plan h2,
+.st-faq-head h2 {
+  font-size: 40px;
+  line-height: 52px;
+  font-weight: 700;
+}
+
+.st-issue h2,
 .st-solution h2 {
   margin: 0 auto 40px;
   max-width: 16em;
-  font-size: clamp(28px, 3.4vw, 40px);
-  line-height: 1.35;
-  font-weight: 800;
 }
 
 .st-issue-grid {
@@ -1168,15 +1253,14 @@ button {
 }
 
 .st-issue-icon {
-  width: 88px;
-  height: 88px;
+  width: 120px;
+  height: 120px;
   margin: 0 auto 18px;
   border-radius: 999px;
-  border: 1px dashed rgba(255, 255, 255, 0.35);
-  display: grid;
-  place-items: center;
-  font-size: 28px;
-  background: rgba(255, 255, 255, 0.06);
+  border: 1px dashed rgba(125, 180, 255, 0.45);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(120, 180, 255, 0.35), transparent 55%),
+    rgba(255, 255, 255, 0.06);
 }
 
 .st-issue-grid p {
@@ -1191,24 +1275,17 @@ button {
   padding: 24px 24px 96px;
 }
 
-.st-solution-points {
-  margin: 0 auto;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px 18px;
-  max-width: 52em;
+.st-solution-lead {
+  margin: 0 auto 8px;
+  max-width: 28em;
+  font-size: 16px;
+  line-height: 1.9;
+  font-weight: 700;
 }
 
-.st-solution-points li {
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 999px;
-  padding: 8px 14px;
-  font-weight: 700;
-  font-size: 13px;
+.st-solution-lead em {
+  font-style: normal;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.85);
 }
 
 .st-benefit-row {
@@ -1224,9 +1301,6 @@ button {
 
 .st-benefit-copy h2 {
   margin: 0 0 16px;
-  font-size: clamp(28px, 3.2vw, 40px);
-  line-height: 1.3;
-  font-weight: 800;
 }
 
 .st-benefit-copy h2 em {
@@ -1665,21 +1739,44 @@ button {
   .st-nav a:not(.st-nav-cta) { display: none; }
   .st-brand-sub { display: none; }
   .st-hero {
-    min-height: 0;
-    padding-bottom: 48px;
+    height: auto;
+    padding: 96px 0 49px;
+    border-radius: 0 0 8px 8px;
   }
+  .st-header {
+    position: relative;
+  }
+  .st-header-inner,
+  .st-inner {
+    width: min(1312px, calc(100% - 32px));
+  }
+  .st-inner { padding: 56px 0; }
   .st-hero-inner {
     flex-direction: column;
-    min-height: 0;
-    margin-top: 12px;
+    padding: 24px 0 0;
+    align-items: stretch;
   }
-  .st-hero-copy {
+  .st-hero-copy,
+  .st-hero-visual {
     width: 100%;
   }
+  .st-hero-copy { gap: 20px; }
   .st-macbook {
-    width: min(100%, 420px);
-    margin: 12px auto 0;
+    width: calc((100% - 48px) * 0.95 + 32px);
+    max-width: 420px;
+    margin: 20px auto 0;
   }
+  .st-issue h2,
+  .st-solution h2,
+  .st-benefit-copy h2,
+  .st-feature h2,
+  .st-flow h2,
+  .st-plan h2,
+  .st-faq-head h2 {
+    font-size: clamp(26px, 7vw, 34px);
+    line-height: 1.35;
+  }
+  .st-case-grid,
   .st-issue-grid,
   .st-benefit-row,
   .st-benefit-row.is-reverse,
@@ -1700,20 +1797,10 @@ button {
     border-left: 0;
     border-top: 1px solid var(--st-line);
   }
-  .st-footer-actions {
-    width: 100%;
-  }
+  .st-footer-actions { width: 100%; }
   .st-cta-outline,
-  .st-footer-actions .st-cta-blue {
-    width: 100%;
-  }
-  .st-float {
-    display: none;
-  }
-  .st-inner {
-    width: min(1312px, calc(100% - 32px));
-    padding: 56px 0;
-  }
+  .st-footer-actions .st-cta-blue { width: 100%; }
+  .st-float { display: none; }
 }
 
 .mk-btn {

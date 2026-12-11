@@ -96,17 +96,58 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* —— 数字 —— */}
+        {/* —— 数字＋導入イメージカード —— */}
         <section className="st-plate st-stats" aria-label="料金の目安">
           <div className="st-inner st-stats-inner">
             <p>
               初期費用 <strong>0</strong> 円、基本料 <strong>3,000</strong> 円／月、通話{' '}
               <strong>50</strong> 円／分（税別）
             </p>
+            <div className="st-case-grid">
+              <article className="st-case">
+                <div className="st-case-top">
+                  <p className="st-case-eyebrow">導入後の変化</p>
+                  <h3>
+                    ピークの電話を
+                    <br />
+                    <em>台帳へ直結</em>
+                  </h3>
+                </div>
+                <div className="st-case-bottom">
+                  <p>電話予約の取り込み</p>
+                </div>
+              </article>
+              <article className="st-case">
+                <div className="st-case-top">
+                  <p className="st-case-eyebrow">導入後の変化</p>
+                  <h3>
+                    紙・Excelの転記を
+                    <br />
+                    <em>やめる</em>
+                  </h3>
+                </div>
+                <div className="st-case-bottom">
+                  <p>同じ一覧で管理</p>
+                </div>
+              </article>
+              <article className="st-case">
+                <div className="st-case-top">
+                  <p className="st-case-eyebrow">導入後の変化</p>
+                  <h3>
+                    交代しても
+                    <br />
+                    <em>今夜の席</em>がわかる
+                  </h3>
+                </div>
+                <div className="st-case-bottom">
+                  <p>タイムライン台帳</p>
+                </div>
+              </article>
+            </div>
           </div>
         </section>
 
-        {/* —— Issue —— */}
+        {/* —— Issue → Solution（1枚の板） —— */}
         <section className="st-plate st-issue" id="issue">
           <div className="st-inner st-issue-inner">
             <SectionLabel>Issue</SectionLabel>
@@ -115,13 +156,11 @@ export function LandingPage() {
               <br />
               紙とExcelがボトルネックになる
               <br />
-              ことがあります
+              ケースがあります
             </h2>
             <div className="st-issue-grid">
               <article>
-                <div className="st-issue-icon" aria-hidden>
-                  ☎
-                </div>
+                <div className="st-issue-icon" aria-hidden />
                 <p>
                   ピークの電話で
                   <br />
@@ -129,9 +168,7 @@ export function LandingPage() {
                 </p>
               </article>
               <article>
-                <div className="st-issue-icon" aria-hidden>
-                  ✎
-                </div>
+                <div className="st-issue-icon" aria-hidden />
                 <p>
                   紙・Excelへの転記で
                   <br />
@@ -139,9 +176,7 @@ export function LandingPage() {
                 </p>
               </article>
               <article>
-                <div className="st-issue-icon" aria-hidden>
-                  ⇄
-                </div>
+                <div className="st-issue-icon" aria-hidden />
                 <p>
                   シフト交代で
                   <br />
@@ -154,15 +189,15 @@ export function LandingPage() {
           <div className="st-solution" id="solution">
             <SectionLabel>Solution</SectionLabel>
             <h2>
-              よやく台帳なら、電話の内容が
+              よやく台帳なら事業の予約を
               <br />
-              そのまま今夜の台帳になる
+              電話から台帳までスムーズに
             </h2>
-            <ul className="st-solution-points">
-              <li>着信内容をタイムライン台帳へ</li>
-              <li>手入力予約と同じ一覧で管理</li>
-              <li>席・営業時間・FAQは店舗設定で反映</li>
-            </ul>
+            <p className="st-solution-lead">
+              <em>新しく取りたい</em> ／ <em>いまの紙を変えたい</em>
+              <br />
+              といった、日々の予約まわりの要望にお応えします。
+            </p>
             <Link to="/apply" className="st-cta-light is-on-blue">
               無料で申し込む
             </Link>
