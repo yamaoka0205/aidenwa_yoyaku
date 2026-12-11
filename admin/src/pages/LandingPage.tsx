@@ -1,145 +1,16 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 /**
- * gamen/doc/restaurant-ledger-ux-review.md の R1「タイムライン台帳」に寄せた製品モック。
- * 店内ストック写真は使わない（仕様でも写真背景はアンチパターン）。
- */
-function LedgerScreen({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className={`mk-tl${compact ? ' is-compact' : ''}`} aria-hidden>
-      <header className="mk-tl-head">
-        <span className="mk-tl-home">⌂</span>
-        <strong>デモ食堂さくら</strong>
-        <div className="mk-tl-date">
-          <span>‹</span>
-          <em>11月21日（金）［今日］</em>
-          <span>›</span>
-        </div>
-        <b className="mk-tl-plus">＋</b>
-      </header>
-      {!compact ? (
-        <div className="mk-tl-summary">
-          <span>
-            予約 <b>4</b>組 / <b>15</b>名
-          </span>
-          <span>
-            着席 <b>1</b>組
-          </span>
-          <span>
-            未配席 <b>0</b>
-          </span>
-        </div>
-      ) : null}
-      <div className="mk-tl-body">
-        <aside className="mk-tl-tables">
-          <div className="mk-tl-tables-h">
-            <span>卓</span>
-            <span>定員</span>
-          </div>
-          <div className="mk-tl-trow is-wait">
-            <i />
-            <span>未配席</span>
-            <em>1</em>
-          </div>
-          <div className="mk-tl-trow">
-            <i className="c-teal" />
-            <span>卓A</span>
-            <em>4</em>
-          </div>
-          <div className="mk-tl-trow">
-            <i className="c-red" />
-            <span>卓B</span>
-            <em>2</em>
-          </div>
-          <div className="mk-tl-trow">
-            <i className="c-amber" />
-            <span>卓C</span>
-            <em>4</em>
-          </div>
-          {!compact ? (
-            <div className="mk-tl-trow">
-              <i className="c-blue" />
-              <span>卓D</span>
-              <em>6</em>
-            </div>
-          ) : null}
-        </aside>
-        <div className="mk-tl-grid">
-          <div className="mk-tl-hours">
-            <span>17:00</span>
-            <span>18:00</span>
-            <span className="is-now">18:02</span>
-            <span>19:00</span>
-            <span>20:00</span>
-            {!compact ? <span>21:00</span> : null}
-          </div>
-          <div className="mk-tl-rows">
-            <div className="mk-tl-row">
-              <div className="mk-tl-bar is-open" style={{ left: '28%', width: '22%' }}>
-                <b>2</b>
-                <div>
-                  <strong>山田</strong>
-                  <small>電話 · 未配席</small>
-                </div>
-              </div>
-            </div>
-            <div className="mk-tl-row">
-              <div className="mk-tl-bar is-booked" style={{ left: '18%', width: '34%' }}>
-                <b>4</b>
-                <div>
-                  <strong>田中</strong>
-                  <small>来店前 18:00</small>
-                </div>
-              </div>
-            </div>
-            <div className="mk-tl-row">
-              <div className="mk-tl-bar is-seated" style={{ left: '26%', width: '30%' }}>
-                <b>2</b>
-                <div>
-                  <strong>山田</strong>
-                  <small>着席 0:28</small>
-                </div>
-              </div>
-              <div className="mk-tl-buffer" style={{ left: '56%', width: '10%' }} />
-            </div>
-            <div className="mk-tl-row">
-              <div className="mk-tl-bar is-booked" style={{ left: '42%', width: '28%' }}>
-                <b>3</b>
-                <div>
-                  <strong>鈴木</strong>
-                  <small>来店前 19:00</small>
-                </div>
-              </div>
-            </div>
-            {!compact ? (
-              <div className="mk-tl-row">
-                <div className="mk-tl-bar is-booked" style={{ left: '52%', width: '32%' }}>
-                  <b>6</b>
-                  <div>
-                    <strong>佐藤</strong>
-                    <small>来店前 19:45</small>
-                  </div>
-                </div>
-              </div>
-            ) : null}
-          </div>
-          <div className="mk-tl-now" />
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/**
  * Apple Design Resources の Product Bezel（MacBook Pro M5 14" Space Black）。
- * 画面は透過なので、枠の下に空スロットを置く。中身は後から差し替え。
+ * 画面は透過。中身は後から差し替え。
  */
 function MacbookMockup({ className = '' }: { className?: string }) {
   return (
-    <div className={`mk-macbook ${className}`.trim()} aria-hidden>
-      <div className="mk-macbook-screen" />
+    <div className={`st-macbook ${className}`.trim()} aria-hidden>
+      <div className="st-macbook-screen" />
       <img
-        className="mk-macbook-frame"
+        className="st-macbook-frame"
         src="/lp/macbook-pro-14-space-black.png"
         width={1600}
         height={1052}
@@ -150,316 +21,401 @@ function MacbookMockup({ className = '' }: { className?: string }) {
   )
 }
 
-function PainVisual({ kind }: { kind: 'phone' | 'paper' | 'shift' }) {
-  if (kind === 'phone') {
-    return (
-      <div className="mk-pain-visual" aria-hidden>
-        <div className="mk-tl is-mini">
-          <div className="mk-tl-row">
-            <div className="mk-tl-bar is-open" style={{ left: '10%', width: '70%' }}>
-              <b>2</b>
-              <div>
-                <strong>山田</strong>
-                <small>電話 → 台帳へ</small>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
-  }
-  if (kind === 'paper') {
-    return (
-      <div className="mk-pain-visual is-paper" aria-hidden>
-        <div className="mk-pain-sheet">
-          <span>紙メモ 18:00 田中?</span>
-          <span>Excel 行ずれ…</span>
-        </div>
-        <span className="mk-pain-arrow">→</span>
-        <div className="mk-tl-bar is-booked is-inline">
-          <b>4</b>
-          <div>
-            <strong>田中</strong>
-            <small>同じ一覧</small>
-          </div>
-        </div>
-      </div>
-    )
-  }
+function SectionLabel({ children }: { children: string }) {
   return (
-    <div className="mk-pain-visual is-shift" aria-hidden>
-      <div className="mk-pain-shift-row">
-        <em>昼番</em>
-        <span>紙に書いて退勤</span>
-      </div>
-      <div className="mk-pain-shift-row is-night">
-        <em>夜番</em>
-        <span>開くと今夜のバーが一覧</span>
-      </div>
-    </div>
+    <p className="st-label">
+      <span className="st-label-dot" aria-hidden />
+      {children}
+    </p>
   )
 }
 
 export function LandingPage() {
-  return (
-    <div className="mk">
-      <header className="mk-header">
-        <div className="mk-header-inner">
-          <Link to="/" className="mk-logo">
-            よやく台帳
-          </Link>
-          <nav className="mk-nav">
-            <a href="#problems">解決する課題</a>
-            <a href="#features">機能</a>
-            <a href="#pricing">料金</a>
-            <a href="#flow">導入の流れ</a>
-            <a href="#faq">よくある質問</a>
-            <Link to="/login">ログイン</Link>
-            <Link to="/apply" className="mk-cta">
-              無料で申し込む
-            </Link>
-          </nav>
-        </div>
-      </header>
+  const [floatOpen, setFloatOpen] = useState(false)
+  const [floatGone, setFloatGone] = useState(false)
 
-      <section className="mk-hero">
-        <div className="mk-hero-inner">
-          <div className="mk-hero-copy">
-            <p className="mk-brand-mark">よやく台帳</p>
-            <h1>
-              電話の予約を、
-              <br />
-              台帳にそのまま。
-            </h1>
-            <p className="mk-hero-lead">
-              紙・Excel管理の小規模店向け。ピークの着信も、人数・時間・お名前をタイムライン台帳の一行に。
-            </p>
-            <div className="mk-hero-actions">
-              <Link to="/apply" className="mk-btn mk-btn-primary">
+  useEffect(() => {
+    const t = window.setTimeout(() => setFloatOpen(true), 2800)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  return (
+    <div className="st">
+      <div className="st-stack">
+        {/* —— Hero（Studio.Business 型） —— */}
+        <section className="st-hero st-plate">
+          <header className="st-header">
+            <div className="st-header-inner">
+              <div className="st-brand">
+                <Link to="/" className="st-logo">
+                  よやく台帳
+                </Link>
+                <span className="st-brand-sep" aria-hidden />
+                <span className="st-brand-sub">飲食店向け 予約・電話管理</span>
+              </div>
+              <nav className="st-nav">
+                <a href="#issue">課題</a>
+                <a href="#features">機能</a>
+                <a href="#pricing">料金</a>
+                <a href="#faq">よくある質問</a>
+                <Link to="/login">ログイン</Link>
+                <Link to="/apply" className="st-nav-cta">
+                  無料で申し込む
+                </Link>
+              </nav>
+            </div>
+          </header>
+
+          <div className="st-hero-inner">
+            <div className="st-hero-copy">
+              <h1>
+                電話の予約を、
+                <br />
+                台帳にそのまま。
+              </h1>
+              <ul className="st-checks">
+                <li>ピークの着信でホールが手薄になる</li>
+                <li>紙・Excelへの転記でミスが起きる</li>
+              </ul>
+              <p className="st-hero-lead">
+                「予約を受けたいけど、台帳が追いつかない」を、よやく台帳がつなぎます。
+              </p>
+              <Link to="/apply" className="st-cta-light">
                 無料で申し込む
               </Link>
-              <a href="#pricing" className="mk-btn mk-btn-ghost">
+              <a href="#pricing" className="st-text-link">
                 料金を見る
+                <span className="st-text-link-arrow" aria-hidden>
+                  →
+                </span>
               </a>
             </div>
-            <ul className="mk-hero-points">
-              <li>初期費用 0円</li>
-              <li>基本料 3,000円／月</li>
-              <li>通話 50円／分</li>
+            <div className="st-hero-visual">
+              <MacbookMockup className="is-hero" />
+            </div>
+          </div>
+        </section>
+
+        {/* —— 数字 —— */}
+        <section className="st-plate st-stats" aria-label="料金の目安">
+          <div className="st-inner st-stats-inner">
+            <p>
+              初期費用 <strong>0</strong> 円、基本料 <strong>3,000</strong> 円／月、通話{' '}
+              <strong>50</strong> 円／分（税別）
+            </p>
+          </div>
+        </section>
+
+        {/* —— Issue —— */}
+        <section className="st-plate st-issue" id="issue">
+          <div className="st-inner st-issue-inner">
+            <SectionLabel>Issue</SectionLabel>
+            <h2>
+              予約の電話は来るのに、
+              <br />
+              紙とExcelがボトルネックになる
+              <br />
+              ことがあります
+            </h2>
+            <div className="st-issue-grid">
+              <article>
+                <div className="st-issue-icon" aria-hidden>
+                  ☎
+                </div>
+                <p>
+                  ピークの電話で
+                  <br />
+                  ホールが手薄になる
+                </p>
+              </article>
+              <article>
+                <div className="st-issue-icon" aria-hidden>
+                  ✎
+                </div>
+                <p>
+                  紙・Excelへの転記で
+                  <br />
+                  ミスや二重予約が起きる
+                </p>
+              </article>
+              <article>
+                <div className="st-issue-icon" aria-hidden>
+                  ⇄
+                </div>
+                <p>
+                  シフト交代で
+                  <br />
+                  今夜の席が引き継がれない
+                </p>
+              </article>
+            </div>
+          </div>
+
+          <div className="st-solution" id="solution">
+            <SectionLabel>Solution</SectionLabel>
+            <h2>
+              よやく台帳なら、電話の内容が
+              <br />
+              そのまま今夜の台帳になる
+            </h2>
+            <ul className="st-solution-points">
+              <li>着信内容をタイムライン台帳へ</li>
+              <li>手入力予約と同じ一覧で管理</li>
+              <li>席・営業時間・FAQは店舗設定で反映</li>
             </ul>
+            <Link to="/apply" className="st-cta-light is-on-blue">
+              無料で申し込む
+            </Link>
           </div>
-          <div className="mk-hero-visual">
-            <MacbookMockup className="is-hero" />
+        </section>
+
+        {/* —— Benefit —— */}
+        <section className="st-plate st-benefit" id="features">
+          <div className="st-inner st-benefit-row">
+            <div className="st-benefit-visual is-empty" aria-hidden>
+              <span>画面イメージ（差し替え予定）</span>
+            </div>
+            <div className="st-benefit-copy">
+              <SectionLabel>Benefit 01</SectionLabel>
+              <h2>
+                ピークでも、
+                <br />
+                <em>台帳に残る</em>
+              </h2>
+              <p>
+                電話で聞いた人数・時刻・お名前を、転記せずタイムラインの一行に。ホール接客に戻れる時間をつくります。
+              </p>
+              <ul className="st-chips">
+                <li>電話予約の取り込み</li>
+                <li>二重予約リスクの低減</li>
+              </ul>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="mk-trust" aria-label="できること">
-        <div className="mk-wrap mk-trust-inner">
-          <span>電話予約の取り込み</span>
-          <span>手入力と同じ一覧</span>
-          <span>今夜の席が一目</span>
-          <span>承認制で安心して開始</span>
-        </div>
-      </section>
-
-      <section className="mk-section" id="problems">
-        <div className="mk-wrap">
-          <h2 className="mk-h2">
-            こんなお悩みを
-            <br />
-            <em>よやく台帳</em>が解決します
-          </h2>
-          <div className="mk-pain-grid">
-            <article className="mk-pain">
-              <PainVisual kind="phone" />
-              <div className="mk-pain-body">
-                <p className="mk-pain-q">ピークの電話でホールが手薄</p>
-                <p className="mk-pain-a">着信内容を台帳へそのまま残せます</p>
-              </div>
-            </article>
-            <article className="mk-pain">
-              <PainVisual kind="paper" />
-              <div className="mk-pain-body">
-                <p className="mk-pain-q">紙・Excelの転記ミス</p>
-                <p className="mk-pain-a">電話も手入力も同じ一覧で管理</p>
-              </div>
-            </article>
-            <article className="mk-pain">
-              <PainVisual kind="shift" />
-              <div className="mk-pain-body">
-                <p className="mk-pain-q">シフト交代で席が引き継がれない</p>
-                <p className="mk-pain-a">開いた瞬間、今夜の予約がわかる</p>
-              </div>
-            </article>
+        <section className="st-plate st-benefit">
+          <div className="st-inner st-benefit-row is-reverse">
+            <div className="st-benefit-copy">
+              <SectionLabel>Benefit 02</SectionLabel>
+              <h2>
+                開いた瞬間、
+                <br />
+                <em>今夜の席</em>がわかる
+              </h2>
+              <p>
+                卓×時間のグリッドに予約バーが並びます。来店前と着席を塗り分け、紙台帳から移っても迷いません。
+              </p>
+              <ul className="st-chips">
+                <li>タイムライン台帳</li>
+                <li>交代の引き継ぎが簡単</li>
+              </ul>
+            </div>
+            <div className="st-benefit-visual is-empty" aria-hidden>
+              <span>画面イメージ（差し替え予定）</span>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="mk-band" id="features">
-        <div className="mk-wrap">
-          <p className="mk-band-eyebrow">豊富な機能</p>
-          <h2 className="mk-h2 is-light">現場が迷わない、今夜の台帳</h2>
-          <div className="mk-feature-blocks">
-            <article className="mk-feature-block">
-              <div className="mk-feature-copy">
-                <h3>タイムラインで今夜の席が一目</h3>
-                <p>
-                  卓×時間のグリッドに予約バーを並べます。時刻・人数・名前がバー上で読めるので、紙台帳から移っても迷いません。
+        {/* —— Feature —— */}
+        <section className="st-plate st-feature">
+          <div className="st-inner">
+            <SectionLabel>Feature</SectionLabel>
+            <h2>主な機能</h2>
+            <div className="st-feature-grid">
+              <article>
+                <h3>タイムライン台帳</h3>
+                <p>卓と時間軸で今夜の予約を一目で把握</p>
+              </article>
+              <article>
+                <h3>電話予約の取り込み</h3>
+                <p>AI電話受付の内容を同じ一覧へ</p>
+              </article>
+              <article>
+                <h3>手動予約</h3>
+                <p>店頭・電話以外の予約も同じ台帳に</p>
+              </article>
+              <article>
+                <h3>店舗設定</h3>
+                <p>営業時間・席・標準利用時間・FAQ</p>
+              </article>
+              <article>
+                <h3>空席判定</h3>
+                <p>AI予約枠と当日客用席を分けて判定</p>
+              </article>
+              <article>
+                <h3>申し込み承認</h3>
+                <p>店舗セルフ申し込み後に運営者が承認</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        {/* —— Flow —— */}
+        <section className="st-plate st-flow" id="flow">
+          <div className="st-inner">
+            <SectionLabel>Flow</SectionLabel>
+            <h2>導入までのステップ</h2>
+            <ol className="st-steps">
+              <li>
+                <span>STEP 1</span>
+                <strong>フォーム入力</strong>
+                <p>店舗名・担当者・メールを送信。カード登録は不要です。</p>
+              </li>
+              <li>
+                <span>STEP 2</span>
+                <strong>運営者の承認</strong>
+                <p>内容確認後、アカウントを発行します。</p>
+              </li>
+              <li>
+                <span>STEP 3</span>
+                <strong>利用開始</strong>
+                <p>登録メールでログインし、台帳を使い始められます。</p>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        {/* —— Plan —— */}
+        <section className="st-plate st-plan" id="pricing">
+          <div className="st-inner">
+            <SectionLabel>Plan</SectionLabel>
+            <h2>
+              シンプルな料金で、
+              <br />
+              まずは台帳から始められます
+            </h2>
+            <div className="st-plan-grid">
+              <article>
+                <p className="st-plan-tag">
+                  <b>基本</b>利用におすすめ
+                </p>
+                <h3>Basic</h3>
+                <p className="st-plan-price">
+                  <span>¥</span>
+                  <strong>3,000</strong>
+                  <em>／月（税別）</em>
                 </p>
                 <ul>
-                  <li>左に卓名と定員、右に時間軸</li>
-                  <li>来店前／着席を塗り分け</li>
-                  <li>電話予約も同じバーで表示</li>
+                  <li>予約台帳・手入力予約</li>
+                  <li>店舗設定（席・営業時間）</li>
+                  <li>電話予約の一覧表示</li>
                 </ul>
-              </div>
-              <div className="mk-device">
-                <LedgerScreen />
-              </div>
-            </article>
-            <article className="mk-feature-block is-reverse">
-              <div className="mk-feature-copy">
-                <h3>電話対応の負荷を下げる</h3>
-                <p>
-                  ピーク時でも着信内容を聞き逃さず台帳へ残せます。ホール接客に集中できる時間をつくります。
+                <Link to="/apply" className="st-cta-blue">
+                  無料で申し込む
+                </Link>
+              </article>
+              <article>
+                <p className="st-plan-tag">
+                  <b>通話</b>がある月のみ
+                </p>
+                <h3>Call</h3>
+                <p className="st-plan-price">
+                  <span>¥</span>
+                  <strong>50</strong>
+                  <em>／分（税別）</em>
                 </p>
                 <ul>
-                  <li>電話予約の取り込み</li>
-                  <li>転記作業の削減</li>
-                  <li>二重予約リスクの低減</li>
+                  <li>電話応対の通話時間</li>
+                  <li>1分未満は1分として計算</li>
+                  <li>通話のない月は発生しません</li>
                 </ul>
-              </div>
-              <div className="mk-device is-feature-side">
-                <LedgerScreen compact />
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section className="mk-voice">
-        <div className="mk-wrap mk-voice-inner">
-          <div className="mk-voice-ui" aria-hidden>
-            <LedgerScreen compact />
-          </div>
-          <blockquote>
-            <p>
-              紙台帳と電話メモが別管理で、ピークのたびに確認が追いつかなかった。一覧が一つになると、交代の引き継ぎが楽になった。
+                <a href="#faq" className="st-cta-blue is-ghost">
+                  よくある質問へ
+                </a>
+              </article>
+            </div>
+            <p className="st-plan-note">
+              例）月の通話が合計40分の場合：基本料3,000円 + 通話2,000円 = 5,000円（税別）
             </p>
-            <cite>飲食店オーナー（導入イメージ）</cite>
-          </blockquote>
-        </div>
-      </section>
-
-      <section className="mk-section" id="pricing">
-        <div className="mk-wrap">
-          <h2 className="mk-h2">料金</h2>
-          <p className="mk-section-lead">
-            台帳利用の基本料に加え、電話応対の通話時間だけ従量課金します。初期費用はありません。
-          </p>
-          <div className="mk-price-grid">
-            <article className="mk-price">
-              <p className="mk-price-label">基本利用料</p>
-              <p className="mk-price-amount">
-                <strong>3,000</strong>
-                <span>円／月（税別）</span>
-              </p>
-              <ul>
-                <li>予約台帳・手入力予約</li>
-                <li>店舗設定（席・営業時間）</li>
-                <li>電話予約の一覧表示</li>
-              </ul>
-            </article>
-            <article className="mk-price is-accent">
-              <p className="mk-price-label">通話課金</p>
-              <p className="mk-price-amount">
-                <strong>50</strong>
-                <span>円／分（税別）</span>
-              </p>
-              <ul>
-                <li>電話応対の通話時間</li>
-                <li>1分未満は1分として計算</li>
-                <li>通話のない月は発生しません</li>
-              </ul>
-            </article>
           </div>
-          <p className="mk-price-note">
-            例）月の通話が合計40分の場合：基本料3,000円 + 通話2,000円 = 5,000円（税別）
-          </p>
-        </div>
-      </section>
+        </section>
 
-      <section className="mk-section mk-section-soft" id="flow">
-        <div className="mk-wrap">
-          <h2 className="mk-h2">導入までのステップ</h2>
-          <ol className="mk-steps">
-            <li>
-              <span className="mk-step-num">STEP 1</span>
-              <strong>フォーム入力</strong>
-              <p>店舗名・担当者・メールを送信。申し込み時のカード登録は不要です。</p>
-            </li>
-            <li>
-              <span className="mk-step-num">STEP 2</span>
-              <strong>運営者の承認</strong>
-              <p>内容を確認後、アカウントを発行します。</p>
-            </li>
-            <li>
-              <span className="mk-step-num">STEP 3</span>
-              <strong>利用開始</strong>
-              <p>登録メールでログインし、台帳を使い始められます。</p>
-            </li>
-          </ol>
-        </div>
-      </section>
+        {/* —— FAQ —— */}
+        <section className="st-plate st-faq" id="faq">
+          <div className="st-inner st-faq-inner">
+            <div className="st-faq-head">
+              <SectionLabel>Q&A</SectionLabel>
+              <h2>よくあるご質問</h2>
+            </div>
+            <div className="st-faq-list">
+              <details open>
+                <summary>
+                  <span>Q.</span>
+                  申し込み後、すぐに使えますか？
+                </summary>
+                <p>運営者の承認後、登録メールでログインできます。承認は内容確認後に行います。</p>
+              </details>
+              <details>
+                <summary>
+                  <span>Q.</span>
+                  料金はどうなりますか？
+                </summary>
+                <p>
+                  基本利用料3,000円／月（税別）に加え、電話応対の通話は50円／分（税別）です。初期費用はありません。
+                </p>
+              </details>
+              <details>
+                <summary>
+                  <span>Q.</span>
+                  申し込み時にクレジットカードは必要ですか？
+                </summary>
+                <p>不要です。カード登録なしで申し込めます。請求方法は利用開始時にご案内します。</p>
+              </details>
+              <details>
+                <summary>
+                  <span>Q.</span>
+                  電話予約と手入力は別画面ですか？
+                </summary>
+                <p>同じ台帳一覧に並びます。電話経由はバッジで判別できます。</p>
+              </details>
+            </div>
+          </div>
+        </section>
 
-      <section className="mk-section" id="faq">
-        <div className="mk-wrap mk-faq-wrap">
-          <h2 className="mk-h2">よくある質問</h2>
-          <details className="mk-faq" open>
-            <summary>申し込み後、すぐに使えますか？</summary>
-            <p>運営者の承認後、登録メールでログインできます。承認は内容確認後に行います。</p>
-          </details>
-          <details className="mk-faq">
-            <summary>料金はどうなりますか？</summary>
+        {/* —— Footer —— */}
+        <footer className="st-plate st-footer">
+          <div className="st-inner st-footer-top">
+            <p>よやく台帳 — 飲食店向け 予約・電話管理</p>
+            <div className="st-footer-actions">
+              <Link to="/login" className="st-cta-outline">
+                店舗ログイン →
+              </Link>
+              <Link to="/apply" className="st-cta-blue">
+                無料で申し込む
+              </Link>
+            </div>
+          </div>
+          <div className="st-inner st-footer-bottom">
+            <nav>
+              <a href="#issue">課題</a>
+              <a href="#features">機能</a>
+              <a href="#pricing">料金</a>
+              <a href="#faq">よくある質問</a>
+              <Link to="/operator/login">運営</Link>
+            </nav>
+            <p className="st-wordmark">よやく台帳</p>
+          </div>
+        </footer>
+      </div>
+
+      {!floatGone ? (
+        <aside className={`st-float${floatOpen ? ' is-open' : ''}`} aria-label="申し込み案内">
+          <button type="button" className="st-float-close" onClick={() => setFloatGone(true)} aria-label="閉じる">
+            −
+          </button>
+          <div className="st-float-thumb" aria-hidden />
+          <div className="st-float-body">
             <p>
-              基本利用料3,000円／月（税別）に加え、電話応対の通話は50円／分（税別）です。初期費用はありません。
+              初期費用0円で、
+              <br />
+              <em>今夜の台帳</em>をはじめられます
             </p>
-          </details>
-          <details className="mk-faq">
-            <summary>申し込み時にクレジットカードは必要ですか？</summary>
-            <p>不要です。カード登録なしで申し込めます。請求方法は利用開始時にご案内します。</p>
-          </details>
-          <details className="mk-faq">
-            <summary>電話予約と手入力は別画面ですか？</summary>
-            <p>同じ台帳一覧に並びます。電話経由は「電話」バッジで判別できます。</p>
-          </details>
-        </div>
-      </section>
-
-      <section className="mk-cta-band">
-        <div className="mk-wrap mk-cta-inner">
-          <h2>まずは店舗を申し込む</h2>
-          <p>承認後、登録メールでログインできます。基本料3,000円／月＋通話50円／分（税別）。</p>
-          <Link to="/apply" className="mk-btn mk-btn-primary">
-            無料で申し込む
-          </Link>
-        </div>
-      </section>
-
-      <aside className="mk-float-cta" aria-label="申し込み">
-        <p>初期費用0円</p>
-        <Link to="/apply">申し込む</Link>
-      </aside>
-
-      <footer className="mk-footer">
-        <div className="mk-wrap mk-footer-inner">
-          <span>よやく台帳</span>
-          <div>
-            <Link to="/login">店舗ログイン</Link>
-            <Link to="/operator/login">運営</Link>
+            <Link to="/apply" className="st-cta-blue is-small">
+              無料で申し込む
+            </Link>
           </div>
-        </div>
-      </footer>
+        </aside>
+      ) : null}
     </div>
   )
 }
