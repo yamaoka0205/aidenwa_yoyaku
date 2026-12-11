@@ -104,18 +104,17 @@ button {
   place-items: center;
   padding: 24px;
   background:
-    radial-gradient(circle at 20% 20%, #ccfbf1 0%, transparent 42%),
-    radial-gradient(circle at 80% 0%, #e7e5e4 0%, transparent 40%),
-    var(--bg-app);
+    linear-gradient(180deg, #222 0%, #222 180px, #e1e1e1 180px, #e1e1e1 100%);
+  font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
 }
 
 .login-card {
   width: min(420px, 100%);
-  background: var(--bg-surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
   padding: 28px 24px 24px;
-  box-shadow: var(--shadow-sheet);
+  box-shadow: none;
 }
 
 .login-card h1 {
@@ -1826,22 +1825,22 @@ button {
 .mk-btn-primary:disabled { opacity: 0.5; }
 
 .mk-apply {
-  --mk-ink: #1c1917;
-  --mk-mute: #78716c;
-  --mk-line: #d6d3d1;
-  --mk-teal: #0f766e;
-  --mk-teal-deep: #0b5f59;
-  --mk-teal-soft: #e7f7f4;
-  --mk-orange: #f97316;
-  --mk-orange-deep: #ea580c;
+  --mk-ink: #222222;
+  --mk-mute: #555555;
+  --mk-line: #e6e6e6;
+  --mk-teal: #0766f4;
+  --mk-teal-deep: #0550c8;
+  --mk-teal-soft: #eaf2ff;
+  --mk-orange: #0766f4;
+  --mk-orange-deep: #0550c8;
   min-height: 100vh;
-  background: #f4faf8;
-  font-family: "Zen Kaku Gothic New", "IBM Plex Sans JP", sans-serif;
+  background: #e1e1e1;
+  font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
 }
 
 .mk-apply .mk-header {
-  background: #fff;
-  border-bottom: 1px solid var(--mk-line);
+  background: #222;
+  border-bottom: 1px solid rgba(247, 247, 247, 0.1);
 }
 
 .mk-apply .mk-header-inner {
@@ -1855,22 +1854,22 @@ button {
 }
 
 .mk-apply .mk-logo {
-  color: var(--mk-teal-deep);
+  color: #f7f7f7;
   text-decoration: none;
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 800;
   letter-spacing: -0.03em;
 }
 
 .mk-apply-login {
-  color: var(--mk-mute);
+  color: rgba(247, 247, 247, 0.8);
   text-decoration: none;
   font-size: 13px;
   font-weight: 600;
 }
 
 .mk-apply-main {
-  width: min(960px, 100%);
+  width: min(1040px, 100%);
   margin: 0 auto;
   padding: 40px 20px 72px;
   display: grid;
@@ -1893,7 +1892,7 @@ button {
 .mk-apply-intro h1 {
   margin: 0 0 12px;
   font-size: clamp(26px, 3.6vw, 36px);
-  color: var(--mk-teal-deep);
+  color: var(--mk-ink);
   line-height: 1.3;
 }
 
@@ -1915,9 +1914,9 @@ button {
 .mk-form-card {
   background: #fff;
   border: 1px solid var(--mk-line);
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 28px 24px 24px;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+  box-shadow: none;
 }
 
 .mk-form-card h2 {
