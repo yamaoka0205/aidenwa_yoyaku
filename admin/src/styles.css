@@ -848,18 +848,39 @@ button {
 .mk-cta:hover { background: var(--mk-orange-deep) !important; }
 
 .mk-hero {
-  background: linear-gradient(115deg, #0b5f59 0%, #0f766e 48%, #14b8a6 100%);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 80% at 12% 18%, rgba(45, 212, 191, 0.28), transparent 55%),
+    linear-gradient(145deg, #063f3b 0%, #0b5f59 42%, #0f766e 72%, #115e59 100%);
   color: #fff;
-  padding: 56px 20px 64px;
+  padding: 72px 0 56px;
+  border-radius: 0 0 12px 12px;
 }
 
 .mk-hero-inner {
-  width: min(1120px, 100%);
+  width: min(1200px, 100%);
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(320px, 1.05fr);
-  gap: 28px;
+  padding: 0 20px;
+  display: flex;
   align-items: center;
+  gap: 12px;
+  min-height: min(68vh, 620px);
+}
+
+.mk-hero-copy {
+  width: min(42%, 460px);
+  flex: none;
+  z-index: 2;
+}
+
+.mk-brand-mark {
+  margin: 0 0 18px;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  color: #fff;
 }
 
 .mk-kicker {
@@ -871,8 +892,8 @@ button {
 }
 
 .mk-hero h1 {
-  margin: 0 0 14px;
-  font-size: clamp(34px, 5.6vw, 56px);
+  margin: 0 0 16px;
+  font-size: clamp(32px, 4.8vw, 52px);
   font-weight: 700;
   line-height: 1.22;
   letter-spacing: -0.03em;
@@ -893,8 +914,60 @@ button {
   margin: 0 0 22px;
   font-size: 16px;
   line-height: 1.85;
-  max-width: 30em;
+  max-width: 28em;
   color: rgba(255, 255, 255, 0.92);
+}
+
+.mk-hero-visual {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+
+/* Apple Product Bezel（画面は透過 → 枠の下に空スロット） */
+.mk-macbook {
+  position: relative;
+  width: min(118%, 760px);
+  margin-right: -8%;
+  margin-top: -12px;
+  filter: drop-shadow(0 28px 48px rgba(0, 0, 0, 0.35));
+}
+
+.mk-macbook.is-hero {
+  animation: mk-macbook-in 0.9s ease-out 0.15s both;
+}
+
+.mk-macbook-frame {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1600 / 1052;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* MacBook Pro M5 14" PNG の実測透過穴（LTRB ≈ 10.83% / 13.86% / 89.17% / 88.62%） */
+.mk-macbook-screen {
+  position: absolute;
+  z-index: 1;
+  left: 10.83%;
+  top: 13.86%;
+  width: 78.34%;
+  height: 74.76%;
+  overflow: hidden;
+  border-radius: 8px 8px 0 0;
+  background: #0a0a0a;
+}
+
+@keyframes mk-macbook-in {
+  from { opacity: 0; transform: translateX(28px) translateY(12px); }
+  to { opacity: 1; transform: none; }
 }
 
 .mk-hero-actions {
@@ -956,8 +1029,6 @@ button {
   font-weight: 700;
 }
 
-.mk-hero-visual { position: relative; }
-
 .mk-device {
   background: var(--mk-surface);
   border-radius: 14px;
@@ -965,10 +1036,6 @@ button {
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.28);
   border: 1px solid rgba(255, 255, 255, 0.55);
   color: var(--mk-ink);
-}
-
-.mk-device.is-hero {
-  transform: rotate(-1.2deg);
 }
 
 .mk-device.is-feature-side {
@@ -1818,10 +1885,8 @@ button {
 }
 
 .mk-hero-copy { animation: mk-rise 0.7s ease-out both; }
-.mk-hero-visual { animation: mk-rise 0.85s ease-out 0.12s both; }
 
 @media (max-width: 900px) {
-  .mk-hero-inner,
   .mk-pain-grid,
   .mk-feature-block,
   .mk-feature-block.is-reverse,
@@ -1837,11 +1902,46 @@ button {
 
   .mk-nav a:not(.mk-cta) { display: none; }
 
-  .mk-hero { padding: 32px 16px 40px; }
+  .mk-hero {
+    padding: 56px 0 40px;
+    border-radius: 0 0 8px 8px;
+  }
 
-  .mk-device.is-hero { transform: none; }
+  .mk-hero-inner {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+    gap: 8px;
+  }
 
-  .mk-hero-actions { flex-direction: column; }
+  .mk-hero-copy {
+    width: 100%;
+    text-align: center;
+  }
+
+  .mk-hero-lead {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .mk-hero-points {
+    justify-content: center;
+  }
+
+  .mk-hero-visual {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .mk-macbook {
+    width: min(100%, 420px);
+    margin: 12px auto 0;
+  }
+
+  .mk-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
   .mk-hero-actions .mk-btn { width: 100%; }
 
   .mk-trust-inner span {

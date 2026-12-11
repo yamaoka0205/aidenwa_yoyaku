@@ -130,6 +130,26 @@ function LedgerScreen({ compact = false }: { compact?: boolean }) {
   )
 }
 
+/**
+ * Apple Design Resources の Product Bezel（MacBook Pro M5 14" Space Black）。
+ * 画面は透過なので、枠の下に空スロットを置く。中身は後から差し替え。
+ */
+function MacbookMockup({ className = '' }: { className?: string }) {
+  return (
+    <div className={`mk-macbook ${className}`.trim()} aria-hidden>
+      <div className="mk-macbook-screen" />
+      <img
+        className="mk-macbook-frame"
+        src="/lp/macbook-pro-14-space-black.png"
+        width={1600}
+        height={1052}
+        alt=""
+        decoding="async"
+      />
+    </div>
+  )
+}
+
 function PainVisual({ kind }: { kind: 'phone' | 'paper' | 'shift' }) {
   if (kind === 'phone') {
     return (
@@ -205,15 +225,14 @@ export function LandingPage() {
       <section className="mk-hero">
         <div className="mk-hero-inner">
           <div className="mk-hero-copy">
-            <p className="mk-kicker">紙・Excel管理の小規模店から</p>
+            <p className="mk-brand-mark">よやく台帳</p>
             <h1>
               電話の予約を、
               <br />
               台帳にそのまま。
             </h1>
-            <p className="mk-pill">飲食店向け 予約・電話管理システム</p>
             <p className="mk-hero-lead">
-              予約管理システム未導入の店舗向け。ピークの着信も、人数・時間・お名前をタイムライン台帳の一行に。紙と電話のあいだを、ひとつなぎにします。
+              紙・Excel管理の小規模店向け。ピークの着信も、人数・時間・お名前をタイムライン台帳の一行に。
             </p>
             <div className="mk-hero-actions">
               <Link to="/apply" className="mk-btn mk-btn-primary">
@@ -230,9 +249,7 @@ export function LandingPage() {
             </ul>
           </div>
           <div className="mk-hero-visual">
-            <div className="mk-device is-hero">
-              <LedgerScreen />
-            </div>
+            <MacbookMockup className="is-hero" />
           </div>
         </div>
       </section>
