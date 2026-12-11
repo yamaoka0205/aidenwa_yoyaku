@@ -457,7 +457,7 @@ a:hover .dl__a{translate:0 2px}
 /* product screen inside MacBook */
 .device__shot{width:100%;height:100%;object-fit:cover;display:block}
 .feat__lg>img{object-fit:cover;background:#fff}
-.issues__ic{border-radius:50%;background:rgba(247,247,247,.92)}
+.issues__ic{border-radius:50%;background-color:#0c0c0c;background-size:contain;background-position:center;background-repeat:no-repeat;overflow:hidden}
 
 /* feature large: Studio-like blue panel + flat UI */
 .feat__lg .feat__visual{margin-bottom:0}

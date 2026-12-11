@@ -82,7 +82,7 @@ main{gap:4px;padding-bottom:96px}
 .h-issue,.h-sol{width:auto!important;max-width:345px;margin-left:auto;margin-right:auto;font-size:24px!important;line-height:1.35!important}
 .issues{margin:28px 24px 0!important;display:flex;flex-direction:column;height:auto!important;border:0!important}
 .issues li{height:auto;min-height:0;border:0!important;border-bottom:1px solid rgba(247,247,247,.1)!important;padding:28px 0;display:flex;flex-direction:column;align-items:center}
-.issues__ic{width:148px;height:148px;border-radius:50%;background:#111;background-size:cover;overflow:hidden}
+.issues__ic{width:160px;height:160px;border-radius:50%;background-color:#0c0c0c;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;overflow:hidden}
 .issues h3{margin-top:16px;font-size:15px;line-height:1.45;padding:0 8px}
 .sol-head{margin-top:64px;padding:0 24px}
 /* 点線リング(SVG r=550.418)にアイコン中心を一致させる */
