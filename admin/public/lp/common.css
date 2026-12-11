@@ -417,3 +417,10 @@ a:hover .dl__a{translate:0 2px}
   .faq__head{width:100%}
   .split.faq{flex-direction:column}
 }
+
+/* product screen inside MacBook */
+.device__screen{background:#fff}
+.device__shot{width:100%;height:100%;object-fit:cover;display:block}
+.feat__lg>img{object-fit:cover;background:#fff}
+.b1__img,.b2__img{object-fit:cover;border-radius:12px}
+.issues__ic{border-radius:50%;background:#f7f7f7}
