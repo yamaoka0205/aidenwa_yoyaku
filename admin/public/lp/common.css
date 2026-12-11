@@ -129,16 +129,13 @@ a:hover .dl__a{translate:0 2px}
 .cta-doc--sol .cta-doc__label{margin-right:auto}
 .dl--sol{margin-right:25px!important}
 
-/* ===== benefits (official Apple bezel + screen image) ===== */
+/* ===== benefits (angled Mac — Studio風の三斜め) ===== */
 .benefit{overflow:visible;position:relative}
 .b1{height:620px;z-index:1}
 .b2{height:620px;z-index:2}
-.mac-mock{position:absolute;width:720px}
-.mac-mock__frame{position:relative;z-index:2;width:100%;height:auto;aspect-ratio:3860/2540;display:block;pointer-events:none}
-.mac-mock__screen{position:absolute;z-index:1;left:10.829%;top:13.858%;width:78.316%;height:74.764%;overflow:hidden;background:#0a0a0a;border-radius:8px}
-.mac-mock__screen img{display:block;width:100%;height:100%;object-fit:cover}
-.mac-mock--left{left:-40px;top:40px}
-.mac-mock--right{right:-40px;top:20px;left:auto}
+.mac-angle{position:absolute;width:780px;height:auto;aspect-ratio:16/9;object-fit:contain;pointer-events:none;user-select:none}
+.mac-angle--left{left:-100px;top:36px}
+.mac-angle--right{right:-100px;top:16px;left:auto}
 .benefit__txt{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center;width:560px}
 .b1 .benefit__txt{left:740px;top:88px}
 .b2 .benefit__txt{left:64px;top:109px}
@@ -151,12 +148,11 @@ a:hover .dl__a{translate:0 2px}
 .chips i{width:6px;height:6px;border-radius:50%;background:var(--blue)}
 
 /* ===== feature ===== */
-.feature{height:1372px}
+.feature{height:1480px}
 .feat{margin-top:64px;display:grid;grid-template-columns:repeat(4,304px);gap:32px}
 .feat__lg{grid-column:span 2;display:flex;flex-direction:column}
-.feat__lg .mac-mock--feat{width:640px;max-width:100%}
-.feat__lg .mac-mock__screen img{width:100%;height:100%;border-radius:0;object-fit:cover}
-.feat__lg>div:not(.mac-mock){height:178px;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:32px 32px 0 33px}
+.feat__mac{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0}
+.feat__lg>div:not(.feat__mac){height:178px;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:32px 32px 0 33px}
 .feat__lg h3{font-size:28px;font-weight:700;line-height:39.2px}
 .feat__lg p{margin-top:16px;font-size:16px;font-weight:500;line-height:28.8px;letter-spacing:-.32px}
 .feat__sm{height:225px;border:1px solid var(--line);border-radius:8px;padding:24px}
@@ -410,7 +406,7 @@ a:hover .dl__a{translate:0 2px}
   .plans--simple{grid-template-columns:1fr}
   .plans--simple .pl:first-child,.plans--simple .pl:last-child{border-radius:10px;border:1px solid var(--line)}
   .subgrid,.sup--product,.story--product .stories{grid-template-columns:1fr}
-  .mac-mock{position:relative;left:auto!important;right:auto!important;top:auto!important;width:min(640px,92%);margin:0 auto 24px}
+  .mac-angle{position:relative;left:auto!important;right:auto!important;top:auto!important;width:min(640px,92%);margin:0 auto 24px}
   .benefit__txt{position:relative!important;left:auto!important;top:auto!important;width:min(640px,90%);margin:0 auto!important}
   .b1,.b2{height:auto;padding:48px 0 64px}
     .cta-band{flex-direction:column;align-items:flex-start}
@@ -423,7 +419,5 @@ a:hover .dl__a{translate:0 2px}
 .feat__lg>img{object-fit:cover;background:#fff}
 .issues__ic{border-radius:50%;background:#f7f7f7}
 
-/* feature large: official bezel */
-.mac-mock--feat{position:relative;width:100%;left:auto;top:auto;right:auto;margin:0}
-.feat__lg .mac-mock--feat{margin-bottom:0}
-.feat__lg>img{display:none}
+/* feature large: angled Mac image */
+.feat__lg .feat__mac{margin-bottom:0}
