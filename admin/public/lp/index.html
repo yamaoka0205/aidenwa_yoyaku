@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>よやく台帳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Inter:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Studio Business — PC 1440 mock ===== */
+:root{--blue:#0766f4;--ink:#222;--ink2:#333;--gray:#e1e1e1;--line:#e6e6e6;--soft:#f6f6f6;
+  --ff:"Noto Sans JP","Noto Sans CJK JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--gray);font-family:var(--ff);color:var(--ink);-webkit-font-smoothing:antialiased;min-width:1440px}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+img{display:block}
+button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
+.page{overflow-x:clip;position:relative}
+main{display:flex;flex-direction:column;gap:4px;padding-bottom:7px}
+.panel{background:#fff;border-radius:12px;position:relative}
+.blue{color:var(--blue)}
+.w4{font-weight:400}.w6{font-weight:600}.w7{font-weight:700}
+/* label "／ Feature" */
+.lbl{display:inline-flex;align-items:center;gap:9px;height:20px;font-size:16px;font-weight:600;line-height:16px;letter-spacing:-.32px;color:var(--ink)}
+.lbl em{font-style:normal;font-weight:500;letter-spacing:-1.28px;margin-left:4px}
+.head{display:flex;flex-direction:column;align-items:center;text-align:center}
+.head h2{margin-top:24px;font-size:40px;font-weight:700;line-height:52px;color:var(--ink)}
+.head--tight h2{margin-top:16px}
+.pad{padding:80px 64px}
+/* arrow circle (two arrows; hover slides) */
+.circ{display:inline-block;width:24px;height:24px;border-radius:9999px;overflow:hidden;flex:none}
+.circ__in{display:flex;width:48px;transform:translateX(-24px);transition:transform .3s cubic-bezier(.4,.4,0,1)}
+.circ__in img{width:24px;height:24px}
+.circ--white{background:#f7f7f7}.circ--blue{background:var(--blue)}
+a:hover .circ__in{transform:translateX(0)}
+/* download icon */
+.dl{position:relative;display:inline-block;width:24px;height:24px;flex:none}
+.dl__a{position:absolute;left:6px;top:2px;width:12px;height:14px;transition:translate .3s cubic-bezier(.4,.4,0,1)}
+.dl__b{position:absolute;left:5px;top:19px;width:14px;height:3px}
+a:hover .dl__a{translate:0 2px}
+.dl--w .dl__a{left:7px;top:5px;width:10px;height:10px}.dl--w .dl__b{left:7px;top:16px;width:10px;height:2px}
+/* company dot */
+.co{display:inline-flex;align-items:center;gap:8px;font-size:12px;line-height:16.8px;letter-spacing:-.24px;color:var(--ink2)}
+.co i{width:6px;height:6px;border-radius:50%;flex:none}
+
+/* ===== header ===== */
+.hdr{position:absolute;z-index:20;top:0;left:0;width:100%;height:71px;display:flex;justify-content:space-between;align-items:center;padding:0 16px 0 24px;background:rgba(247,247,247,.03);border-bottom:1px solid rgba(247,247,247,.1)}
+.hdr__brand{display:flex;align-items:center;gap:16px;margin-top:-1px}
+.hdr__sep{margin-left:-1px;margin-right:0}
+.hdr__brand span{font-size:12px;line-height:12px;color:rgba(247,247,247,.8);margin-left:0}
+.hdr__nav{display:flex;align-items:center;gap:32px;margin-top:-1px}
+.hdr__nav ul{display:flex;gap:18px}
+.hdr__nav li a{display:block;padding:4px;font-size:14px;font-weight:600;line-height:14px;color:#f6f6f6;transition:opacity .3s}
+.hdr__nav li a:hover{opacity:.6}
+.hdr__btn{display:grid;place-items:center;width:150px;height:38px;border-radius:999px;background:var(--blue);color:#f6f6f6;font-size:14px;font-weight:600;letter-spacing:-.28px;transition:opacity .3s}
+.hdr__btn:hover{opacity:.8}
+
+/* ===== hero ===== */
+.hero{position:relative;height:904px;margin-top:-4px;border-radius:0 0 12px 12px;overflow:hidden;color:#f7f7f7;background:#222 url(assets/img/s-2880x1800_v-frms_webp_8a28aed5-b282-4b36-b5e4-ce0a643d1eac_regular.webp) center/cover no-repeat}
+.hero__copy{position:absolute;left:84px;top:194px;width:486px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.hero__copy h1 img{width:486px;height:130px}
+.hero__list{margin-top:40px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;font-size:16px;font-weight:600;line-height:19.2px}
+.hero__list li{display:flex;align-items:center;gap:10px;height:20px}
+.hero__lead{margin-top:24px;font-size:16px;font-weight:500;line-height:28.8px;letter-spacing:-.32px;color:rgba(247,247,247,.9)}
+.hero__ctas{margin-top:40px;display:flex;flex-direction:column;align-items:center;gap:24px}
+.cta-doc{display:flex;align-items:center;width:420px;height:64px;border-radius:999px;background:#f7f7f7;overflow:hidden;transition:opacity .3s}
+.cta-doc:hover{opacity:.9}
+.cta-doc__thumb{width:128px;height:64px;flex:none;transition:transform .3s}
+.cta-doc:hover .cta-doc__thumb{transform:scale(1.04)}
+.cta-doc__label{color:var(--blue);font-size:16px;font-weight:600;line-height:16px;letter-spacing:.32px;margin-right:auto}
+.cta-doc .dl{margin-right:23px}
+.hero__consult{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:600;line-height:20.4px;color:#f7f7f7}
+.hero__consult>span:first-child{border-bottom:1px dotted #f7f7f7;padding-bottom:3px}
+.hero__badge{margin-top:40px;width:303px;display:flex;flex-direction:column;align-items:center}
+.hero__badge img{width:303px;height:55px}
+.hero__badge .n1{margin-top:15px;font-size:10px;font-weight:700;line-height:10px;letter-spacing:.1px;color:rgba(247,247,247,.8)}
+.hero__badge .n2{margin-top:6px;font-size:8px;font-weight:700;line-height:8px;letter-spacing:.08px;color:rgba(247,247,247,.8);white-space:nowrap}
+/* device mockup */
+.device{position:absolute;left:653px;top:92px;width:1039px}
+.device__frame{width:100%;height:auto;aspect-ratio:2078/1465}
+.device__layer{position:absolute;inset:0;display:flex;justify-content:center;align-items:center}
+.device__screen{position:relative;width:86%;height:79.5%;border-radius:10px 10px 0 0;overflow:hidden}
+.device__screen video{display:block;width:100%;height:100%;object-fit:contain}
+.device__toggle{position:absolute;left:7px;bottom:7px;width:24px;height:24px;border-radius:50%;background:#fff;color:#222;display:grid;place-items:center}
+.device__toggle span{width:12px;height:12px}
+.ic-play{display:none}
+.is-paused .ic-pause{display:none}.is-paused .ic-play{display:block}
+
+/* ===== stats / cases ===== */
+.stats{height:844px;padding-top:64px;overflow:hidden}
+.marquee{height:64px;overflow:hidden}
+.marquee__track{display:flex;width:max-content;animation:mq 146s linear infinite}
+.marquee:hover .marquee__track{animation-play-state:paused}
+.marquee ul{display:flex;gap:32px;padding-right:32px;height:64px;align-items:center}
+.marquee li img{height:44.8px;width:auto}
+@keyframes mq{to{transform:translateX(-50%)}}
+.stats__h{margin-top:72px;display:flex;justify-content:center;align-items:baseline;gap:6px;font-weight:700;color:#000}
+.stats__h .s{font-size:22px;line-height:28.6px}
+.stats__h .b{font-size:40px;line-height:40px;color:var(--blue);padding:0 2px;font-family:Inter,var(--ff);letter-spacing:2.5px;margin-right:-2px}
+.cases{margin:79px 64px 0;display:grid;grid-template-columns:repeat(3,420px);gap:26px}
+.case{display:block}
+.case__img{height:280px;border-radius:8px 8px 0 0;overflow:hidden}
+.case__img img{width:420px;height:280px;transition:scale .3s ease-out}
+.case:hover .case__img img{scale:1.03}
+.case__foot{height:164px;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;display:flex;flex-direction:column;align-items:center;padding-top:36px}
+.case__logo{width:188px;height:58px;object-fit:contain}
+.case__foot .co{margin-top:21px;color:#222}
+
+/* ===== issue / solution (dark) ===== */
+.dark{height:2028px;overflow:hidden;isolation:isolate;background:#222;color:#f7f7f7;padding-top:90px}
+.dark__bg{position:absolute;inset:0;z-index:-2;background:url(assets/img/s-1440x2188_v-frms_webp_e5f423d5-7d1d-4d6f-9ab5-f921eee4f3c3_regular.webp) center top/cover no-repeat;border-radius:12px}
+.head--dark .lbl{color:#f6f6f6}
+.head--dark h2{color:#f7f7f7}
+.h-issue{line-height:56px!important}
+.issues{margin:96px 66px 0;display:grid;grid-template-columns:repeat(3,1fr);border-left:1px solid rgba(247,247,247,.1);height:222px}
+.issues li{border-right:1px solid rgba(247,247,247,.1);display:flex;flex-direction:column;align-items:center}
+.issues__ic{width:140px;height:140px;background:center/contain no-repeat}
+.issues h3{margin-top:34px;font-size:17px;font-weight:500;line-height:23.8px;text-align:center}
+.sol-head{margin-top:124px}
+.h-sol{line-height:48px!important}
+.sol-circle{position:relative;width:756px;height:705px;margin:48px auto 0;z-index:0;isolation:isolate}
+.sol-marquee{position:absolute;left:-1134px;top:274px;width:3024px;height:157px;overflow:hidden;z-index:-3}
+.sol-marquee__track{display:flex;gap:16px;width:max-content;animation:smq 86s linear infinite}
+.sol-marquee__track img{width:3430px;height:117px;margin:20px 0}
+@keyframes smq{to{transform:translateX(-3446px)}}
+.sol-glass{position:absolute;left:-491px;top:-517px;width:1739px;height:1739px;opacity:.9;z-index:-2;pointer-events:none}
+.sol-bubbles{position:relative;width:756px;height:705px}
+.sol-rings{position:absolute;left:-491px;top:-517px;width:1739px;height:1739px;pointer-events:none}
+.sol-copy{margin-top:48px;display:flex;flex-direction:column;align-items:center}
+.sol-copy__row{display:flex;align-items:center;gap:14px}
+.sol-copy__row p{font-size:32px;font-weight:700;line-height:44.8px;letter-spacing:-.64px;border-bottom:2px dotted #f7f7f7}
+.slash{position:relative;width:21px;height:21px;opacity:.5}
+.slash::before{content:"";position:absolute;left:10px;top:-4px;width:1px;height:29.7px;background:#fff;transform:rotate(45deg)}
+.sol-copy h2{margin-top:16px;font-size:28px;font-weight:700;line-height:39.2px}
+.cta-doc--sol{margin-top:53px;width:473px}
+.chip3{display:inline-grid;place-items:center;height:23px;padding:0 9px;border-radius:999px;background:var(--blue);color:#f7f7f7;font-size:12px;font-weight:700;line-height:16.8px;margin-right:8px;white-space:nowrap}
+.cta-doc--sol .cta-doc__label{margin-right:auto}
+.dl--sol{margin-right:25px!important}
+
+/* ===== benefits ===== */
+.benefit{overflow:visible}
+.b1{height:569px;z-index:1}
+.b2{height:611px;z-index:2}
+.b1__img{position:absolute;left:-137px;top:52px;width:975px;height:465px}
+.b2__img{position:absolute;left:664px;top:-80px;width:995px;height:691px;z-index:2;pointer-events:none}
+.benefit__txt{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center;width:815px}
+.b1 .benefit__txt{left:625px;top:88px}
+.b2 .benefit__txt{left:0;top:109px}
+.benefit h2{margin-top:24px;font-size:40px;font-weight:700;letter-spacing:-.4px;color:var(--ink2);line-height:52px;display:flex;flex-direction:column;align-items:center}
+.benefit h2 .l2{display:flex;align-items:flex-end}
+.benefit h2 .hl{color:var(--blue);border-bottom:3px dotted var(--blue);line-height:48px}
+.benefit p{margin-top:48px;font-size:17px;font-weight:500;line-height:30.6px;letter-spacing:-.34px;color:var(--ink)}
+.chips{margin-top:48px;display:flex;gap:8px}
+.chips span{display:inline-flex;align-items:center;gap:8px;height:27px;padding:0 12px;border-radius:100px;background:var(--soft);font-size:12px;font-weight:500;line-height:16.8px;letter-spacing:-.24px}
+.chips i{width:6px;height:6px;border-radius:50%;background:var(--blue)}
+
+/* ===== feature ===== */
+.feature{height:1372px}
+.feat{margin-top:64px;display:grid;grid-template-columns:repeat(4,304px);gap:32px}
+.feat__lg{grid-column:span 2;display:flex;flex-direction:column}
+.feat__lg img{width:640px;height:360px;border-radius:8px 8px 0 0;object-fit:cover}
+.feat__lg>div{height:178px;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:32px 32px 0 33px}
+.feat__lg h3{font-size:28px;font-weight:700;line-height:39.2px}
+.feat__lg p{margin-top:16px;font-size:16px;font-weight:500;line-height:28.8px;letter-spacing:-.32px}
+.feat__sm{height:225px;border:1px solid var(--line);border-radius:8px;padding:24px}
+.feat__sm>img{width:32px;height:32px}
+.feat__sm>div{margin-top:64px}
+.feat__sm h3{font-size:18px;font-weight:700;line-height:25.2px}
+.feat__sm p{margin-top:12px;font-size:14px;font-weight:500;line-height:21px}
+
+/* ===== customer story ===== */
+.story{height:1661px;overflow:hidden}
+.stories{margin-top:64px;display:grid;grid-template-columns:repeat(2,640px);gap:32px}
+.st{position:relative;display:block;height:768px;background:var(--soft);border-radius:12px;padding:24px}
+.st__img{height:349px;border-radius:8px;overflow:hidden}
+.st__img img{width:592px;height:349px;transition:scale .3s ease-out}
+.st:hover .st__img img{scale:1.03}
+.st__chip{position:absolute;left:24px;top:357px;width:110px;height:32px;display:grid;place-items:center;background:var(--blue);color:#fff;border-radius:16px 16px 16px 0;font-size:13px;font-weight:500;line-height:15.6px}
+.st__body{position:relative;margin-top:52px}
+.st__meta{position:absolute;right:0;top:0;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:500;line-height:13.2px;letter-spacing:-.22px;color:#888}
+.st__meta i{width:2px;height:12px;border-right:2px dotted #000}
+.st h3{font-size:34px;font-weight:700;line-height:34px;color:var(--ink2);display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:8px;column-gap:2px}
+.st h3 .l1{flex-basis:100%;}
+.st h3 .hl{color:var(--blue);border-bottom:3px dotted var(--blue);padding-bottom:3px}
+.st__p{margin-top:24px;height:156px;padding-bottom:41px;border-bottom:1px solid var(--line);font-size:16px;font-weight:500;line-height:28.8px;letter-spacing:-.32px}
+.st__foot{margin-top:32px;display:flex;justify-content:space-between;align-items:center;height:17px}
+.story__more{margin-top:64px;text-align:center;font-size:18px;font-weight:600;line-height:23.4px;color:var(--ink2)}
+.car{position:relative;margin-top:64px}
+.car__track{display:flex;width:max-content;transition:transform .6s cubic-bezier(.4,.4,0,1)}
+.car__item{display:block;width:336px;padding:0 16px;height:300px}
+.car__thumb{height:152px;border-radius:8px;overflow:hidden;background:url(assets/img/s-608x304_v-fs_webp_a8d4ef2e-3e2a-4483-840f-80e2f5414ac4_small.webp) center/cover;display:grid;place-items:center}
+.car__logo{width:160px;height:64px;background:#fff;border-radius:6px;display:grid;place-items:center;transition:scale .3s ease-out}
+.car__item:hover .car__logo{scale:1.04}
+.car__logo img{width:128px;height:40px;object-fit:contain}
+.car__body{position:relative;height:124px;margin-top:24px}
+.car__text{font-size:16px;font-weight:700;line-height:20.8px;color:var(--ink)}
+.car__body .co{position:absolute;right:0;bottom:0}
+.car__bar{position:relative;height:58px;margin-top:64px;display:flex;justify-content:center}
+.car__ctrl{position:absolute;right:0;top:12px;display:flex;gap:16px}
+.cbtn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;transition:opacity .3s}
+.cbtn:hover{opacity:.75}
+.cbtn--blue{background:var(--blue);color:#f6f6f6}
+.cbtn--gray{background:var(--soft);color:var(--blue)}
+.cbtn--gray span{width:16px;height:16px}
+.btn-outline{display:inline-flex;align-items:center;gap:12px;height:58px;padding:0 15px 0 32px;border:1px solid var(--line);border-radius:999px;font-size:16px;font-weight:600;line-height:16px;letter-spacing:.32px;color:var(--blue);background:#fff;transition:border-color .3s}
+.btn-outline:hover{border-color:var(--blue)}
+.btn-outline>span:first-child{margin-right:13px}
+
+/* ===== support ===== */
+.support{height:1565px}
+.sup{margin-top:64px;display:grid;grid-template-columns:repeat(2,654px);gap:4px}
+.sup li{position:relative;height:595px;border-radius:8px;overflow:hidden;background:var(--blue) url(assets/img/s-1308x1584_v-fms_webp_ffdbb7f2-ac97-4818-be96-fbce690a6477_middle.webp) center/cover;color:#f6f6f6}
+.sup__txt{padding-top:64px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.sup__chip{display:inline-flex;align-items:center;gap:8px;height:25px;padding:0 12px;border-radius:100px;background:rgba(247,247,247,.2);border:1px solid rgba(247,247,247,.3);font-size:12px;font-weight:500;line-height:16.8px;letter-spacing:-.24px}
+.sup__chip i{width:6px;height:6px;border-radius:50%;background:#f6f6f6}
+.sup h3{margin-top:32px;font-size:30px;font-weight:700;line-height:36px}
+.sup p{margin-top:16px;font-size:14px;font-weight:500;line-height:25.2px;letter-spacing:-.28px;color:rgba(247,247,247,.9)}
+.sup__img{position:absolute;left:47px;bottom:0;width:560px;height:290px}
+
+/* ===== split panels ===== */
+.split{display:flex;gap:4px}
+.proxy{height:574px}
+.proxy__txt{width:815px;flex:none;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:149px}
+.proxy__txt h2{margin-top:16px;font-size:40px;font-weight:700;line-height:48px}
+.proxy__txt p{margin-top:32px;font-size:16px;font-weight:500;line-height:28.8px;letter-spacing:-.32px}
+.link-arrow{margin-top:31px;display:inline-flex;align-items:center;gap:12px;color:var(--blue);font-size:16px;font-weight:600;letter-spacing:-.32px}
+.link-arrow>span:first-child{line-height:16px;padding-bottom:3px;border-bottom:2px dotted var(--blue)}
+.proxy__img{flex:1;overflow:hidden}
+.proxy__img img{width:100%;height:100%;object-fit:cover}
+.resource{height:642px}
+.resource__bg{width:621px;flex:none;background:var(--soft) url(assets/img/s-1240x1300_v-fms_webp_48dd6d97-4d38-4cc5-ab00-88a83a4e0e45_middle.webp) center/cover;overflow:hidden}
+.resource__main{flex:1;padding-top:96px}
+.res{margin:48px 79px 0;display:flex;flex-direction:column;gap:5px}
+.res__row{display:flex;align-items:center;height:102px;padding:16px 24px 16px 16px;background:var(--soft);border-radius:6px}
+.res__thumb{width:123px;height:70px;border-radius:3px;border:1px solid rgba(0,0,0,.05);overflow:hidden;flex:none}
+.res__thumb img{width:100%;height:100%;object-fit:cover;transition:scale .3s ease-out}
+.res__row:hover .res__thumb img{scale:1.03}
+.res__row h3{margin-left:24px;font-size:16px;font-weight:700;line-height:20.8px;flex:1}
+.res__dl{display:flex;align-items:center;gap:12px;color:var(--blue);font-size:12px;font-weight:600;line-height:12px;letter-spacing:-.24px}
+.res__dl .u{border-bottom:1px dotted var(--blue);padding-bottom:3px}
+.res__ic{width:24px;height:24px;border-radius:999px;background:var(--blue);display:block}
+.res__row:hover .dl__a{translate:0 2px}
+
+/* ===== plan ===== */
+.plan{height:1058px}
+.plans{margin-top:64px;display:grid;grid-template-columns:437px 437px 438px;height:686px}
+.pl{position:relative;border:1px solid var(--line);border-right:0;padding:56px 40px 0}
+.pl:first-child{border-radius:10px 0 0 10px}
+.pl:last-child{border-right:1px solid var(--line);border-radius:0 10px 10px 0}
+.pl h3{font-family:Inter,var(--ff);font-size:38px;font-weight:700;line-height:53.2px;letter-spacing:-.76px}
+.pl__tag{margin-top:16px;display:flex;align-items:center;gap:5px;font-size:16px;font-weight:600;line-height:16px;color:#707070}
+.pl__tag span{display:inline-grid;place-items:center;height:26px;padding:0 12px;border-radius:3px;background:var(--blue);color:#f6f6f6;font-size:14px;line-height:14px}
+.pl__price{margin-top:20px;display:flex;align-items:flex-end;gap:6px;height:36px}
+.pl__price .y,.pl__price .m{font-size:16px;font-weight:700;line-height:25.6px}
+.pl__price .n{font-family:Inter,var(--ff);font-size:36px;font-weight:700;line-height:36px;letter-spacing:2px}
+.pl__quote{margin-top:20px;font-size:36px;font-weight:700;line-height:36px}
+.pl__grp{margin-top:20px}
+.pl__gh{height:37px;padding:12px;background:#f7f7f7;border-radius:2px;font-size:13px;font-weight:700;line-height:13px}
+.pl__grp ul{margin-top:8px;display:flex;flex-direction:column;gap:7.5px}
+.pl__grp li{display:flex;align-items:center;gap:8px;height:20px;font-size:14px;line-height:19.6px}
+.pl__grp li img{width:16px;height:16px;flex:none}
+.pl__grp li.plus{gap:8px}
+.pl__grp--add ul{margin-top:8px}
+.pl__more{display:flex;align-items:center;width:69px;height:63px;margin-top:20px;font-size:14px;font-weight:600;line-height:14px;letter-spacing:-.28px;color:var(--blue);border-bottom:2px dotted var(--blue)}
+.pl__cta{position:absolute;left:40px;right:40px;top:574px;height:54px;display:grid;place-items:center;border:1px solid var(--blue);border-radius:500px;background:var(--blue);color:#fff;font-family:Inter,var(--ff);font-size:14px;font-weight:600;line-height:20px;transition:background .3s,color .3s}
+.pl__cta:hover{background:#fff;color:var(--blue)}
+
+/* ===== faq ===== */
+.faq{height:349px}
+.faq__head{width:508px;flex:none;padding:96px 64px}
+.head--left{align-items:flex-start;text-align:left}
+.head--left h2{margin-top:16px;font-size:32px;line-height:44.8px;letter-spacing:-.64px}
+.faq__list{flex:1;padding:80px 64px;display:flex;flex-direction:column;gap:3px}
+.tg{background:var(--soft);border-radius:8px;padding-bottom:16px}
+.tg__btn{width:100%;display:flex;align-items:center;gap:2px;padding:32px 32px 16px;text-align:left;font-size:22px;font-weight:700;line-height:28.6px}
+.tg__btn .q{color:var(--blue)}
+.tg__btn .t{flex:1}
+.tg__ic{width:24px;height:24px;color:var(--blue);transform:rotate(180deg);transition:transform .3s}
+.tg.open .tg__ic{transform:rotate(0)}
+.tg__body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.4,.4,0,1)}
+.tg.open .tg__body{grid-template-rows:1fr}
+.tg__inner{overflow:hidden;padding:0 32px;font-size:16px;font-weight:500;line-height:28.8px}
+.tg.open .tg__inner{padding-bottom:16px}
+.faq.is-open{height:auto;min-height:349px}
+
+/* ===== footer ===== */
+.ftr{height:665px;padding:80px 64px}
+.ftr__top{display:flex;justify-content:space-between}
+.ftr__site{align-self:flex-start;display:flex;gap:2px;font-size:12px;line-height:12px;color:#707070}
+.ftr__btns{display:flex;gap:8px}
+.btn-outline--ftr{height:62px;margin-top:1px;padding:0 17px 0 33px}
+.btn-outline--ftr>span:first-child{margin-right:12px}
+.cta-blue{display:flex;align-items:center;width:509px;height:64px;border-radius:999px;background:var(--blue);overflow:hidden;color:#f6f6f6;transition:opacity .3s}
+.cta-blue:hover{opacity:.9}
+.cta-blue>img{width:128px;height:64px;flex:none}
+.chip3--w{background:#f6f6f6;color:var(--blue)}
+.cta-blue__label{font-size:16px;font-weight:600;line-height:16px;letter-spacing:.32px;margin-right:auto}
+.dl--ftr{margin-right:24px}
+.dl--ftr .dl__a{left:6px;top:2px;width:12px;height:14px}.dl--ftr .dl__b{left:5px;top:19px;width:14px;height:3px}
+.ftr__bottom{position:absolute;left:64px;right:64px;top:424px;display:flex;justify-content:space-between}
+.ftr__nav{margin-top:8px;display:flex;flex-direction:column;gap:13px}
+.ftr__nav a{display:block;font-size:14px;font-weight:500;line-height:21px;transition:opacity .3s}
+.ftr__nav a:hover{opacity:.6}
+.ftr__right{width:800px}
+.ftr__mark{width:800px;height:82px}
+.ftr__legal{margin-top:64px;display:flex;align-items:center;height:15px;font-size:12px;line-height:12px;color:#707070}
+.ftr__legal a{display:inline-flex;align-items:center;gap:5px}
+.ftr__legal .ext{width:21px;height:21px;border:1px solid var(--line);border-radius:999px;display:grid;place-items:center;color:var(--blue)}
+.ftr__legal .ext svg{width:9px;height:10px;transform:rotate(-45deg)}
+.vdiv{width:2px;height:11px;margin:0 28px;border-right:2px dotted #acacac}
+.copy{margin-left:auto;font-size:10px;font-weight:500;line-height:10px;letter-spacing:-.2px}
+
+/* ===== floating banner ===== */
+.fb{position:fixed;right:24px;bottom:24px;z-index:50;width:402px}
+.fb__toggle{position:absolute;right:-12px;top:-12px;z-index:2;display:flex;align-items:center;gap:6px}
+.fb__label{display:none;font-size:10px;line-height:13px;color:var(--ink)}
+.fb__ic{width:20px;height:20px;border-radius:999px;background:#f7f7f7;border:1px solid var(--line);color:#707070;display:grid;place-items:center}
+.fb__ic svg{width:8px;height:8px}
+.fb__ic--plus{display:none}
+.fb__card{display:flex;height:142px;transition:transform .3s}
+.fb__card:hover{transform:translateY(-2px)}
+.fb__imgbox{width:160px;height:142px;flex:none;background:#000;border:1px solid var(--blue);border-right:0;border-radius:8px 0 0 8px;overflow:hidden}
+.fb__imgbox img{width:159px;height:140px;object-fit:cover}
+.fb__panel{flex:1;background:#fff;border:1px solid var(--line);border-left:0;border-radius:0 8px 8px 0;display:flex;flex-direction:column;align-items:center;padding-top:23px}
+.fb__txt{display:flex;flex-direction:column;align-items:center;font-size:16px;font-weight:700;line-height:21px;color:var(--ink)}
+.fb__txt .hl{color:var(--blue);border-bottom:2px dotted var(--blue)}
+.fb__btn{margin-top:15px;width:206px;height:32px;border-radius:999px;background:var(--blue);display:flex;align-items:center;overflow:hidden}
+.fb__btn>img:first-child{width:64px;height:32px}
+.fb__btn span{font-size:11.5px;font-weight:600;line-height:12px;color:#f7f7f7;margin-right:auto}
+.fb__dl{width:12px;height:12px;margin-right:13px}
+.fb.is-min .fb__card{display:none}
+.fb.is-min{width:auto}
+.fb.is-min .fb__toggle{position:static;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 12px}
+.fb.is-min .fb__label{display:block}
+.fb.is-min .fb__ic--minus{display:none}.fb.is-min .fb__ic--plus{display:grid}
+
+.num{font-family:Inter,var(--ff)}
+
+.hdr__logo{font-size:18px;font-weight:800;letter-spacing:-.03em;color:#f7f7f7;line-height:1}
+.device__screen{background:#0a0a0a}
+
+
+</style>
+</head>
+<body>
+<div class="page">
+<header class="hdr">
+  <a class="hdr__brand" href="#top"><strong class="hdr__logo">よやく台帳</strong><img class="hdr__sep" src="assets/img/s-1x10_b6d69c0a-38d9-45d9-a023-27db18fdf08e.svg" width="1" height="10" alt=""><span>飲食店向け 予約・電話管理</span></a>
+  <nav class="hdr__nav"><ul><li><a href="#issue">課題</a></li><li><a href="#feature">機能</a></li><li><a href="/apply">料金</a></li><li><a href="#faq">よくある質問</a></li><li><a href="/login">ログイン</a></li></ul><a class="hdr__btn" href="/apply">無料で申し込む</a></nav>
+</header>
+<main id="top">
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero__copy">
+    <h1><img src="assets/img/s-486x130_e1e402e8-857d-4147-a2a8-d14b088b4261.svg" width="486" height="130" alt="Webサイトを、成果を生む基盤へ。"></h1>
+    <ul class="hero__list"><li><img src="assets/img/s-20x20_8d1a040b-ff12-4d49-bb5e-ef6e829e1394.svg" width="20" height="20" alt="">ランディングページの修正に2週間かかる</li><li><img src="assets/img/s-20x20_8d1a040b-ff12-4d49-bb5e-ef6e829e1394.svg" width="20" height="20" alt="">文言を少し変えるだけでも費用が発生する</li></ul>
+    <p class="hero__lead">「Webサイトを変えたいけど変えられない」というお悩みを、<br>Studioなら解決できます。</p>
+    <div class="hero__ctas">
+      <a class="cta-doc" href="/apply"><img class="cta-doc__thumb" src="assets/img/s-512x256_webp_307a9d54-7185-4fd6-8628-241e5dc082fc.webp" width="128" height="64" alt=""><span class="cta-doc__label">法人向け製品資料を受け取る</span><span class="dl "><img class="dl__a" src="assets/img/s-11x13_0e4be4fb-c803-4a7c-920f-e507d8e04383.svg" alt=""><img class="dl__b" src="assets/img/s-12x2_ce19c7e1-ca67-4206-a98d-e0d2bd35c4d7.svg" alt=""></span></a>
+      <a class="hero__consult" href="/apply"><span>自社での活用を相談する</span><span class="circ circ--white"><span class="circ__in"><img src="assets/img/s-24x24_c9295b37-ff4f-4ed8-abf7-ea87f257ea2d.svg" alt=""><img src="assets/img/s-24x24_c9295b37-ff4f-4ed8-abf7-ea87f257ea2d.svg" alt=""></span></span></a>
+    </div>
+    <div class="hero__badge"><img src="assets/img/s-606x110_v-fs_webp_9e5cfd68-cf21-434a-b6e5-ecb2880fc49e_small.webp" width="303" height="55" alt="ノーコードCMS 国内シェア No.1"><p class="n1">※ 株式会社東京商工リサーチ調べ</p><p class="n2">ノーコードCMSで作成された国内のWebサイトの実績数（2025年12月末時点）</p></div>
+  </div>
+  <div class="device">
+    <img class="device__frame" src="assets/img/s-2078x1465_v-frms_webp_de2f0c08-f1ca-4ec8-b696-894f7769daee.png" width="2078" height="1465" alt="">
+    <div class="device__layer"><div class="device__screen" id="heroScreen" aria-label="画面差し替え枠"></div></div>
+  </div>
+</section>
+
+<!-- ===== LOGOS / STATS / CASES ===== -->
+<section class="panel stats" id="case">
+  <div class="marquee"><div class="marquee__track"><ul><li><img src="assets/img/s-600x186_v-fs_webp_7815f308-3591-4cd9-81b9-cc7085bde578_small.webp" alt="ベネッセ" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_dd0706d4-209a-4580-9cc7-9aa0cf9a619c_small.webp" alt="JR東日本" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_6e332d8f-2cb6-4383-a2bb-4589eb883bb4_small.webp" alt="オムロン" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_a21ea366-7028-40a7-98b8-4e323a447d2c_small.webp" alt="JAL" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_1ba0fa43-edd9-4654-9fe2-2a7d5e7426be_small.webp" alt="サントリーグローバルイノベーションセンター" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_a516a2f7-f51d-4706-bfd4-74afd9874a8b_small.webp" alt="東急" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_a848275a-2795-410e-a2dc-226a56624862_small.webp" alt="カルチュア・コンビニエンス・クラブ" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_514425b6-35ed-48bd-8217-af2966fa719d_small.webp" alt="sansan" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_90533826-6520-4696-a48e-c20c815f62cc_small.webp" alt="SOMPOホールディングス" height="45"></li><li><img src="assets/img/s-640x198_v-fs_webp_e0970829-6b62-4b08-9a17-eabb889e497c_small.webp" alt="SBI証券" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_dbedb923-6128-4133-940e-ea3554d5203c_small.webp" alt="住信SBIネット銀行" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_88a51f98-045c-44df-9cb5-6cf7aa6bc0b6_small.webp" alt="Kanmu" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_b0735f79-dd97-44ce-b5f0-c1553794f4fe_small.webp" alt="富士通" height="45"></li><li><img src="assets/img/s-640x198_v-fs_webp_b28b030c-48a9-43be-89b5-1692b6e2dc57_small.webp" alt="伊藤忠テクノソリューションズ" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_370cd398-79be-43d5-9cef-aa7a4e6a1734_small.webp" alt="カシオ計算機" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_0dc0bb92-0e08-4802-86d2-4cf840167d73_small.webp" alt="パーソルキャリア" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_1b19c0ed-88b1-4cf1-b92a-7ed39b6aa61b_small.webp" alt="NIKKEI" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_1d069792-48be-4018-b42a-dbbda0af9293_small.webp" alt="スカパーJSAT" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_6c6c2513-5af1-4a55-a2da-be8f13a21d35_small.webp" alt="Avex" height="45"></li><li><img src="assets/img/s-600x185_v-fs_webp_ab6bfab8-7ffa-4a92-a143-151573edcd45_small.webp" alt="CyberAgent" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_c827bdd1-8975-4535-952c-060c7382cc57_small.webp" alt="弁護士ドットコム" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_a874f568-be27-44b3-917e-f280dd85fdb2_small.webp" alt="オイシックス・ラ・大地" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_1763d1f9-0619-458e-8592-796098a823e7_small.webp" alt="ダイオーズ" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_309b1fc6-f622-43ce-9fdc-0b743c8ae686_small.webp" alt="NTTDXパートナー" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_218749f2-e660-42f5-aef3-16c201b5aaa7_small.webp" alt="ヘーベル電気" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_b445bd59-27d9-40ba-9c3b-ffa68ccc3a8a_small.webp" alt="一休.com" height="45"></li><li><img src="assets/img/s-600x186_5a76d09d-c671-411a-b0c2-728c1984ffa5.svg" alt="マルイユナイト" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_bbf8d780-96ac-4f0e-9104-476ce87c2444_small.webp" alt="mediba" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_0aec8b60-8ee8-4a53-84ac-888d4b3e9911_small.webp" alt="テイクアンドギブ・ニーズ" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_5a6d4de1-5b38-4785-a2ba-3381d255bb52_small.webp" alt="エムスリー" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_2e980718-9297-4368-a146-43d6ddc97216_small.webp" alt="レバレジーズ" height="45"></li><li><img src="assets/img/s-640x198_v-fs_webp_628e8732-bf35-4de5-b0f9-03c21d85147f_small.webp" alt="GENDA GIGO" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_3e87dfeb-b54a-4c10-89ac-8d4421394835_small.webp" alt="セガ エックスディー" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_2e0a82c0-34b9-4f3b-8171-7eb8cd8048a7_small.webp" alt="DeNA" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_db723c0e-8ca6-4026-8c5f-031fb8f7ba22_small.webp" alt="GMO MEDIA" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_85975e20-ab56-4800-9529-5fb5c75ebbc1_small.webp" alt="SmartHR" height="45"></li><li><img src="assets/img/s-640x198_v-fs_webp_9794c78b-0583-47c0-b66f-7ed227e0890b_small.webp" alt="チームスピリット" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_22b98aac-7dbc-4c81-8230-9316213e23d8_small.webp" alt="MoneyForward" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_65c6b5b5-9de5-4fbc-bc35-c11117114023_small.webp" alt="soracom" height="45"></li><li><img src="assets/img/s-1086x372_v-fs_webp_ec1522d2-7d24-4101-8499-7c620a0795aa_small.webp" alt="ナビタイムジャパン" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_48dff336-2a6b-41e8-b08e-2941d72ec944_small.webp" alt="note" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_e609a954-4c21-49c9-b458-6c179b1bdc41_small.webp" alt="WealthNavi" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_e9c2847c-9b94-4e4f-a10c-3a0f5403f80c_small.webp" alt="ネットジャパン" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_6ce6fbae-e375-4df5-b9a0-29f0d9c728e3_small.webp" alt="スマートホールディングス" height="45"></li><li><img src="assets/img/s-600x186_baabb8aa-80c3-4e5e-b5c6-7b92428bdf2a.svg" alt="Tver" height="45"></li><li><img src="assets/img/s-640x198_v-fs_webp_2192314e-d833-4019-aa47-f7e99bd398e4_small.webp" alt="Schoo" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_39577e38-d97e-4abb-ad2e-82ae2c04b9b7_small.webp" alt="DENTSU" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_f31555ae-1689-4bf6-aaa3-d0dd2a9c1caf_small.webp" alt="cookpad" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_8f2da2a6-11fa-4267-9f60-965f345465b8_small.webp" alt="株式会社レ・ヴァン" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_3c689d2a-1a65-46ea-8308-9da3360f6982_small.webp" alt="Goodpatch" height="45"></li></ul><ul aria-hidden="true"><li><img src="assets/img/s-600x186_v-fs_webp_7815f308-3591-4cd9-81b9-cc7085bde578_small.webp" alt="ベネッセ" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_dd0706d4-209a-4580-9cc7-9aa0cf9a619c_small.webp" alt="JR東日本" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_6e332d8f-2cb6-4383-a2bb-4589eb883bb4_small.webp" alt="オムロン" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_a21ea366-7028-40a7-98b8-4e323a447d2c_small.webp" alt="JAL" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_1ba0fa43-edd9-4654-9fe2-2a7d5e7426be_small.webp" alt="サントリーグローバルイノベーションセンター" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_a516a2f7-f51d-4706-bfd4-74afd9874a8b_small.webp" alt="東急" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_a848275a-2795-410e-a2dc-226a56624862_small.webp" alt="カルチュア・コンビニエンス・クラブ" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_514425b6-35ed-48bd-8217-af2966fa719d_small.webp" alt="sansan" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_90533826-6520-4696-a48e-c20c815f62cc_small.webp" alt="SOMPOホールディングス" height="45"></li><li><img src="assets/img/s-640x198_v-fs_webp_e0970829-6b62-4b08-9a17-eabb889e497c_small.webp" alt="SBI証券" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_dbedb923-6128-4133-940e-ea3554d5203c_small.webp" alt="住信SBIネット銀行" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_88a51f98-045c-44df-9cb5-6cf7aa6bc0b6_small.webp" alt="Kanmu" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_b0735f79-dd97-44ce-b5f0-c1553794f4fe_small.webp" alt="富士通" height="45"></li><li><img src="assets/img/s-640x198_v-fs_webp_b28b030c-48a9-43be-89b5-1692b6e2dc57_small.webp" alt="伊藤忠テクノソリューションズ" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_370cd398-79be-43d5-9cef-aa7a4e6a1734_small.webp" alt="カシオ計算機" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_0dc0bb92-0e08-4802-86d2-4cf840167d73_small.webp" alt="パーソルキャリア" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_1b19c0ed-88b1-4cf1-b92a-7ed39b6aa61b_small.webp" alt="NIKKEI" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_1d069792-48be-4018-b42a-dbbda0af9293_small.webp" alt="スカパーJSAT" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_6c6c2513-5af1-4a55-a2da-be8f13a21d35_small.webp" alt="Avex" height="45"></li><li><img src="assets/img/s-600x185_v-fs_webp_ab6bfab8-7ffa-4a92-a143-151573edcd45_small.webp" alt="CyberAgent" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_c827bdd1-8975-4535-952c-060c7382cc57_small.webp" alt="弁護士ドットコム" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_a874f568-be27-44b3-917e-f280dd85fdb2_small.webp" alt="オイシックス・ラ・大地" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_1763d1f9-0619-458e-8592-796098a823e7_small.webp" alt="ダイオーズ" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_309b1fc6-f622-43ce-9fdc-0b743c8ae686_small.webp" alt="NTTDXパートナー" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_218749f2-e660-42f5-aef3-16c201b5aaa7_small.webp" alt="ヘーベル電気" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_b445bd59-27d9-40ba-9c3b-ffa68ccc3a8a_small.webp" alt="一休.com" height="45"></li><li><img src="assets/img/s-600x186_5a76d09d-c671-411a-b0c2-728c1984ffa5.svg" alt="マルイユナイト" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_bbf8d780-96ac-4f0e-9104-476ce87c2444_small.webp" alt="mediba" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_0aec8b60-8ee8-4a53-84ac-888d4b3e9911_small.webp" alt="テイクアンドギブ・ニーズ" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_5a6d4de1-5b38-4785-a2ba-3381d255bb52_small.webp" alt="エムスリー" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_2e980718-9297-4368-a146-43d6ddc97216_small.webp" alt="レバレジーズ" height="45"></li><li><img src="assets/img/s-640x198_v-fs_webp_628e8732-bf35-4de5-b0f9-03c21d85147f_small.webp" alt="GENDA GIGO" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_3e87dfeb-b54a-4c10-89ac-8d4421394835_small.webp" alt="セガ エックスディー" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_2e0a82c0-34b9-4f3b-8171-7eb8cd8048a7_small.webp" alt="DeNA" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_db723c0e-8ca6-4026-8c5f-031fb8f7ba22_small.webp" alt="GMO MEDIA" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_85975e20-ab56-4800-9529-5fb5c75ebbc1_small.webp" alt="SmartHR" height="45"></li><li><img src="assets/img/s-640x198_v-fs_webp_9794c78b-0583-47c0-b66f-7ed227e0890b_small.webp" alt="チームスピリット" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_22b98aac-7dbc-4c81-8230-9316213e23d8_small.webp" alt="MoneyForward" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_65c6b5b5-9de5-4fbc-bc35-c11117114023_small.webp" alt="soracom" height="45"></li><li><img src="assets/img/s-1086x372_v-fs_webp_ec1522d2-7d24-4101-8499-7c620a0795aa_small.webp" alt="ナビタイムジャパン" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_48dff336-2a6b-41e8-b08e-2941d72ec944_small.webp" alt="note" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_e609a954-4c21-49c9-b458-6c179b1bdc41_small.webp" alt="WealthNavi" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_e9c2847c-9b94-4e4f-a10c-3a0f5403f80c_small.webp" alt="ネットジャパン" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_6ce6fbae-e375-4df5-b9a0-29f0d9c728e3_small.webp" alt="スマートホールディングス" height="45"></li><li><img src="assets/img/s-600x186_baabb8aa-80c3-4e5e-b5c6-7b92428bdf2a.svg" alt="Tver" height="45"></li><li><img src="assets/img/s-640x198_v-fs_webp_2192314e-d833-4019-aa47-f7e99bd398e4_small.webp" alt="Schoo" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_39577e38-d97e-4abb-ad2e-82ae2c04b9b7_small.webp" alt="DENTSU" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_f31555ae-1689-4bf6-aaa3-d0dd2a9c1caf_small.webp" alt="cookpad" height="45"></li><li><img src="assets/img/s-1200x372_v-fms_webp_8f2da2a6-11fa-4267-9f60-965f345465b8_small.webp" alt="株式会社レ・ヴァン" height="45"></li><li><img src="assets/img/s-600x186_v-fs_webp_3c689d2a-1a65-46ea-8308-9da3360f6982_small.webp" alt="Goodpatch" height="45"></li></ul></div></div>
+  <h2 class="stats__h"><span class="s">国内で</span><span class="b">220,000</span><span class="s">以上のサイト、</span><span class="b">30,000</span><span class="s">社以上に採用されています</span></h2>
+  <ul class="cases"><li><a href="#" class="case"><div class="case__img"><img src="assets/img/s-840x560_v-fs_webp_c4a89224-ffcf-4a33-b783-3606f3fbc317_small.webp" alt=""></div><div class="case__foot"><img class="case__logo" src="assets/img/s-1200x372_v-fms_webp_8b6a1f95-5459-4556-9c53-8c3a953e584b_small.webp" alt="オムロン株式会社のロゴ画像"><div class="co"><i style="background:#0071dc"></i><span>オムロン株式会社</span></div></div></a></li><li><a href="#" class="case"><div class="case__img"><img src="assets/img/s-840x560_v-fs_webp_85c52351-3b63-4ec1-bcdc-307382809959_small.webp" alt=""></div><div class="case__foot"><img class="case__logo" src="assets/img/s-1200x372_v-fms_webp_483999ae-6493-45a0-b195-ed7bbd516676_small.webp" alt="ソニーネットワークコミュニケーションズ株式会社のロゴ画像"><div class="co"><i style="background:#003366"></i><span>ソニーネットワークコミュニケーションズ株式会社</span></div></div></a></li><li><a href="#" class="case"><div class="case__img"><img src="assets/img/s-840x560_v-fs_webp_26945e71-c1e5-4fae-b43a-9ad6eee6ab5b_small.webp" alt=""></div><div class="case__foot"><img class="case__logo" src="assets/img/s-600x186_d984d7a6-8d05-4aa4-b682-89addfe2f77c.svg" alt="株式会社マルイユナイトのロゴ画像"><div class="co"><i style="background:#cbc7c1"></i><span>株式会社マルイユナイト</span></div></div></a></li></ul>
+</section>
+
+<!-- ===== ISSUE / SOLUTION ===== -->
+<section class="panel dark" id="issue">
+  <div class="dark__bg"></div>
+  <div class="head head--dark"><div class="lbl "><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Issue</span></div><h2 class="h-issue">新たな施策を試そうにも<br>WebサイトやLPが<br>ボトルネックとなるケースがあります</h2></div>
+  <ul class="issues"><li><div class="issues__ic" style="background-image:url(assets/img/s-280x280_webp_feab7e5e-0fa4-4956-b86b-0c5033ea1e22.webp)"></div><h3>キャンペーンLPを作りたいけど<br>制作に時間がかかる</h3></li><li><div class="issues__ic" style="background-image:url(assets/img/s-280x280_webp_174fa88a-c432-48bf-9799-512f2e852142.webp)"></div><h3>少し文言を変えたいだけなのに<br>依頼する必要がある</h3></li><li><div class="issues__ic" style="background-image:url(assets/img/s-280x280_webp_3601f3b6-564c-4b6c-b55e-a11cd0d58409.webp)"></div><h3>脆弱性やバージョンなど、<br>運用保守のコストが高い...</h3></li></ul>
+  <div class="head head--dark sol-head"><div class="lbl "><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Solution</span></div><h2 class="h-sol">Studioなら事業運営に伴う<br>あらゆるWebサイトをスムーズに</h2></div>
+  <div class="sol-circle">
+    <div class="sol-marquee"><div class="sol-marquee__track"><img src="assets/img/s-3410x116_f24dc9d8-ba07-4dc2-acf3-ef5009a62479.svg" width="3430" height="117" alt=""><img src="assets/img/s-3410x116_f24dc9d8-ba07-4dc2-acf3-ef5009a62479.svg" width="3430" height="117" alt=""></div></div>
+    <img class="sol-glass" src="assets/img/solution-circle-glass.webp" alt="">
+    <img class="sol-bubbles" src="assets/img/s-757x706_08d6edbb-721f-44cc-bb34-b6ecb19380f6.svg" width="756" height="705" alt="採用サイトの立ち上げ / セキュリティ強化 脆弱性対策 / 代理店向け専用ページ / 新規事業の立ち上げ / LPO・EFO / 事例・記事の追加 / サイト改善 / 新規LPの制作">
+    <img class="sol-rings" src="assets/img/s-1708x1708_89c1102d-684a-4add-bd5a-48f4be4bc7cf.svg" alt="">
+  </div>
+  <div class="sol-copy">
+    <div class="sol-copy__row"><p>新しく作りたい</p><i class="slash"></i><p>ちょっと変えたい</p></div>
+    <h2>といった、日々のサイト要望にお応えします</h2>
+    <a class="cta-doc cta-doc--sol" href="/apply"><img class="cta-doc__thumb" src="assets/img/s-512x256_webp_307a9d54-7185-4fd6-8628-241e5dc082fc.webp" width="128" height="64" alt=""><span class="chip3">3分でわかる</span><span class="cta-doc__label">製品資料をダウンロード</span><span class="dl dl--sol"><img class="dl__a" src="assets/img/s-11x13_0e4be4fb-c803-4a7c-920f-e507d8e04383.svg" alt=""><img class="dl__b" src="assets/img/s-12x2_ce19c7e1-ca67-4206-a98d-e0d2bd35c4d7.svg" alt=""></span></a>
+  </div>
+</section>
+
+<!-- ===== BENEFIT 01 ===== -->
+<section class="panel benefit b1">
+  <img class="b1__img" src="assets/img/s-1911x912_v-frms_webp_e1e8fafd-4161-4450-8052-767611dca179_middle.webp" width="975" height="465" alt="">
+  <div class="benefit__txt">
+    <div class="lbl"><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Benefit<em>01</em></span></div>
+    <h2><span class="l1">来週ではなく</span><span class="l2"><span class="hl">「今日」</span>出せる</span></h2>
+    <p>要件をまとめて、制作チームに依頼をして、<br>社内での回覧を行って、また修正して…<br>社内調整にかかる時間を減らし、<br>すぐにサイトに反映できます。</p>
+    <div class="chips"><span><i></i>最短1日で公開</span><span><i></i>運用コスト80%削減</span></div>
+  </div>
+</section>
+
+<!-- ===== BENEFIT 02 ===== -->
+<section class="panel benefit b2">
+  <img class="b2__img" src="assets/img/s-1940x1348_v-frms_webp_6fe303ae-afb3-4bdb-be2f-46dd3c9a74f3_middle.webp" width="995" height="691" alt="">
+  <div class="benefit__txt">
+    <div class="lbl"><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Benefit<em>02</em></span></div>
+    <h2><span class="l1">Webサイトを</span><span class="l2"><span class="hl">誰もが使える武器</span>に</span></h2>
+    <p>「制作チームに依頼しないと変えられない」状況を脱却し、<br>マーケターや企画/広報・人事など、<br>サイト制作経験がない人でも運用できます。<br>Webサイトを、事業チームのインフラに。</p>
+    <div class="chips"><span><i></i>実行スピード2倍</span><span><i></i>CVR140%向上</span></div>
+  </div>
+</section>
+
+<!-- ===== FEATURE ===== -->
+<section class="panel pad feature" id="feature">
+  <div class="head"><div class="lbl "><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Feature</span></div><h2>主な機能</h2></div>
+  <ul class="feat">
+    <li class="feat__lg"><img src="assets/img/s-1280x720_v-fms_webp_d16ba705-d8fd-42e3-ae5f-1058599f57af_middle.webp" alt=""><div><h3>AI搭載のサイトエディタ</h3><p>サイトの構築・運用にAIが伴走。クリック操作で見たまま編集でき、細部へのこだわりも短時間で形に。ノーコードで簡単操作、クオリティは妥協しない。</p></div></li>
+    <li class="feat__lg"><img src="assets/img/s-1280x720_v-fms_webp_16ba772e-b961-43b1-81c5-8b27a1cac1c9_middle.webp" alt=""><div><h3>運用しやすいCMS</h3><p>画像やテキストを管理し、誰でも簡単にサイトを更新。WordPressからのインポートや、APIも提供しています。</p></div></li>
+    <li class="feat__sm"><img src="assets/img/s-32x32_6f07a844-2108-45cc-a42a-5267d0998754.svg" width="32" height="32" alt=""><div><h3>独自ドメイン接続</h3><p>ステップに合わせて、あっという間に完了。お持ちのドメインを利用できます。</p></div></li><li class="feat__sm"><img src="assets/img/s-64x64_webp_68dab8db-e13d-4a86-bfbc-484820201a33.webp" width="32" height="32" alt=""><div><h3>サーバー不要</h3><p>煩雑なサーバー設定は不要。保守運用も、Studioにお任せください。</p></div></li><li class="feat__sm"><img src="assets/img/s-32x32_6dbe3431-3e48-4414-8073-13cb068c6fb3.svg" width="32" height="32" alt=""><div><h3>サイト高速表示</h3><p>世界基準の高速ホスティング。収益性と表現力を兼ね備えたサイトを提供。</p></div></li><li class="feat__sm"><img src="assets/img/s-32x32_a10e279b-9cf5-41df-b2b0-b71d290e6f9e.svg" width="32" height="32" alt=""><div><h3>SEO対策</h3><p>リダイレクトやサイトマップ生成はもちろん、タグ設定も簡単に編集できます。</p></div></li><li class="feat__sm"><img src="assets/img/s-32x32_f3e782ce-30a4-4ed9-96de-e085c86de5fd.svg" width="32" height="32" alt=""><div><h3>フォーム</h3><p>ドラッグ＆ドロップするだけで、フォームを作成。面倒な要素追加も簡単に。</p></div></li><li class="feat__sm"><img src="assets/img/s-32x32_dc9d3a14-4b56-44e1-8f0e-1a69aad186fc.svg" width="32" height="32" alt=""><div><h3>外部ツール連携</h3><p>GA4やGTMをはじめとし、タグ設置も可能です。本格的な運用にも対応。</p></div></li><li class="feat__sm"><img src="assets/img/s-32x32_d3266250-77b8-4137-984c-12a681ee6aa2.svg" width="32" height="32" alt=""><div><h3>カスタムコード</h3><p>高度な表現や外部フォームの埋め込みに対応。ローコード的な活用が可能です。</p></div></li><li class="feat__sm"><img src="assets/img/s-32x32_36c2a291-ee27-4f66-b893-e9b3310d7efe.svg" width="32" height="32" alt=""><div><h3>既存サイトへの部分導入</h3><p>「/lp」のような一部のディレクトリのみをノーコード化することができます。</p></div></li>
+  </ul>
+</section>
+
+<!-- ===== CUSTOMER STORY ===== -->
+<section class="panel pad story" id="story">
+  <div class="head"><div class="lbl "><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Customer Story</span></div><h2>お客様の声</h2></div>
+  <ul class="stories">
+    <li><a href="#" class="st"><div class="st__img"><img src="assets/img/s-1184x700_v-fs_webp_786a8f2a-5f97-4931-b2e5-dcde1d3a3171_small.webp" alt=""></div><p class="st__chip">導入後の成果</p>
+      <div class="st__body"><div class="st__meta"><span>1,001名〜</span><i></i><span>製造業</span></div>
+      <h3><span class="l1">サイト制作工数</span><span class="hl num">90%</span><span>削減</span></h3>
+      <p class="st__p">最大の成果は、Webサイト制作にかかる工数を大幅に削減できたことです。<br>サーバー構築や社内申請、コーディングといった従来の制作工程と比べ、制作工数を感覚値で10分の1程度まで圧縮できました。開発リソースに依存せず、スピーディにサイト制作・公開を進められる体制を構築しています。</p>
+      <div class="st__foot"><img src="assets/img/s-319x65_webp_0b4e6ea5-cabe-4a8c-928a-131159badbc2.webp" width="79" height="16" alt="OMRON"><div class="co"><i style="background:#0071dc"></i><span>オムロン株式会社</span></div></div></div></a></li>
+    <li><a href="#" class="st"><div class="st__img"><img src="assets/img/s-1184x700_v-fs_webp_c2c84ae4-6c91-4d60-899b-d6f10932b1ea_small.webp" alt=""></div><p class="st__chip">導入後の成果</p>
+      <div class="st__body"><div class="st__meta"><span>1,001名〜</span><i></i><span>製造業</span></div>
+      <h3><span class="l1">サイト改善の</span><span>リードタイムが</span><span class="hl">大幅に圧縮</span></h3>
+      <p class="st__p">ランディングページ作成において、制作スピードや運用の柔軟性の観点からStudioを導入。「jreast.co.jp」ドメイン配下に複数のサイトを作成し、複数のステークホルダーが関わる制作・運用フローにおいて、ワークスペース機能を用いて精緻な権限コントロールを実現しています。</p>
+      <div class="st__foot"><img src="assets/img/s-328x64_webp_a3a2f3b7-cd9f-4072-8a4f-d64e408be19c.webp" width="82" height="16" alt="JR東日本"><div class="co"><i style="background:#00833e"></i><span>東日本旅客鉄道株式会社</span></div></div></div></a></li>
+  </ul>
+  <p class="story__more">他にも数多くのお客様に<span class="blue">Studio</span>をご利用いただいております。</p>
+  <div class="car" id="car">
+    <div class="car__track" id="carTrack"><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-600x186_d984d7a6-8d05-4aa4-b682-89addfe2f77c.svg" alt="株式会社マルイユナイトのロゴ画像"></div></div><div class="car__body"><p class="car__text">制作期間52%短縮、コスト80%削減。エポスカードLP内製化で丸井グループのDXを加速</p><div class="co"><i style="background:#CBC7C1"></i><span>株式会社マルイユナイト</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_54853357-046f-4cc3-9c90-2e8076d77216_small.webp" alt="パーソルキャリア株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">運用の効率性とセキュリティを両立。約200ページにおよぶ大規模サイト移行プロジェクトの舞台裏</p><div class="co"><i style="background:#97999B"></i><span>パーソルキャリア株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_893555d1-f2af-443e-9b05-6702df779ff0_small.webp" alt="富士通株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">Webサイトの世界観をこだわって再現できるStudioの表現力。毎月10時間かかっていたセキュリティ対応の工数もゼロに</p><div class="co"><i style="background:#EA0000"></i><span>富士通株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_c19d805b-0f69-4df2-a57b-8333ccd94cda_small.webp" alt="住信SBIネット銀行株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">Studioで制作したWebサイトによって初期稼働の重要指標が3.5倍も向上。Studioの導入で得られるメリットとは</p><div class="co"><i style="background:#0564AD"></i><span>住信SBIネット銀行株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-900x279_v-fs_webp_3b27f0c3-6e7b-4299-abe1-23a72622f7d3_small.webp" alt="カシオ計算機株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">高品質なLPを1週間で構築！Studio導入で新規アプリ登録者目標130%を達成</p><div class="co"><i style="background:#0A3282"></i><span>カシオ計算機株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-600x186_v-fs_webp_db9216ec-5b58-4d9d-bed0-1cbec2e1f3d3_small.webp" alt="SOMPOホールディングス株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">デザイナーだけでオフィシャルサイトを制作。リリースを1ヶ月早めて、英語版サイトも無理なく制作できたノーコードツールの力</p><div class="co"><i style="background:#B1011E"></i><span>SOMPOホールディングス株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_560507a6-9388-4a01-9d30-0473f51c7e28_small.webp" alt="株式会社ルネサンスのロゴ画像"></div></div><div class="car__body"><p class="car__text">コロナ禍で新規事業の立ち上げが急務に。オンラインレッスンを成功へ導いたノーコードWeb制作</p><div class="co"><i style="background:#D70545"></i><span>株式会社ルネサンス</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1408x530_v-fms_webp_21a805d3-14a3-4835-850d-f11373be2b7c_small.webp" alt="伊藤忠商事株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">14サイトの管理をStudioに一本化。伊藤忠商事が実現したコスト40%削減とセキュリティ対応の効率化</p><div class="co"><i style="background:#E83816"></i><span>伊藤忠商事株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_4328ed73-86cc-426b-a242-00418e5d45fa_small.webp" alt="伊藤忠テクノソリューションズのロゴ画像"></div></div><div class="car__body"><p class="car__text">散在するWebサイトを統合し、PV225%増・CV10倍超。伊藤忠テクノソリューションズのStudio活用術</p><div class="co"><i style="background:#0071DC"></i><span>伊藤忠テクノソリューションズ</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_ac569072-651a-4de7-ab23-ef149ada9fcb_small.webp" alt="ウェルスナビ株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">テック企業らしさと誠実さの両立。ウェルスナビがStudioで実現した採用ブランディング</p><div class="co"><i style="background:#E83816"></i><span>ウェルスナビ株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_05abfa6a-02b4-4f16-a3a3-15fe3bc1b099_small.webp" alt="株式会社くふうウェディングのロゴ画像"></div></div><div class="car__body"><p class="car__text">既存ドメインを活かしながらLP制作を高速化。Studioで実現した“デザイナー主導”のWeb運用</p><div class="co"><i style="background:#E83816"></i><span>株式会社くふうウェディング</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-900x360_v-fs_webp_1744d6b0-2025-403e-aeb4-bebcfd4f56df_small.webp" alt="株式会社東急キッズベースキャンプのロゴ画像"></div></div><div class="car__body"><p class="car__text">エンジニア不在でも運用を内製化。広報・マーケティングチームがStudioで実現したスピーディなサイト更新</p><div class="co"><i style="background:#E83816"></i><span>株式会社東急キッズベースキャンプ</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-600x186_v-fs_webp_c08a696a-7754-4049-a8da-22d1f8e38296_small.webp" alt="株式会社日本経済新聞社のロゴ画像"></div></div><div class="car__body"><p class="car__text">月間UB数が600%増。外部依存→内製化により実現した、事業成長を加速させるサイト運営</p><div class="co"><i style="background:#E83816"></i><span>株式会社日本経済新聞社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_ce6744de-4f5c-494b-b1b0-84e5dd2b0aac_small.webp" alt="東急株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">“耐久性”と“機動性”を両立。東急グループのDXを加速させた新卒採用サイトリニューアル</p><div class="co"><i style="background:#E83816"></i><span>東急株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_8b6a1f95-5459-4556-9c53-8c3a953e584b_small.webp" alt="オムロン株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">オムロンが実践した、開発リソースに依存しないWeb内製化。厳格なセキュリティ基準をクリアし、工数を最大10分の1に削減</p><div class="co"><i style="background:#0071DC"></i><span>オムロン株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_483999ae-6493-45a0-b195-ed7bbd516676_small.webp" alt="ソニーネットワークコミュニケーションズ株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">新規事業のLPを1ヶ月で内製・公開。大手企業のアクセシビリティ要件をStudioで解決</p><div class="co"><i style="background:#003366"></i><span>ソニーネットワークコミュニケーションズ株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-600x186_2e0fa924-5a00-49d1-b980-22333bb5a217.svg" alt="アニコム損害保険株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">「アニコム損害保険」のお問い合わせページをノーコード化──運用効率と顧客体験をアップデート。</p><div class="co"><i style="background:#8DC220"></i><span>アニコム損害保険株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-600x186_d984d7a6-8d05-4aa4-b682-89addfe2f77c.svg" alt="株式会社マルイユナイトのロゴ画像"></div></div><div class="car__body"><p class="car__text">制作期間52%短縮、コスト80%削減。エポスカードLP内製化で丸井グループのDXを加速</p><div class="co"><i style="background:#CBC7C1"></i><span>株式会社マルイユナイト</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_54853357-046f-4cc3-9c90-2e8076d77216_small.webp" alt="パーソルキャリア株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">運用の効率性とセキュリティを両立。約200ページにおよぶ大規模サイト移行プロジェクトの舞台裏</p><div class="co"><i style="background:#97999B"></i><span>パーソルキャリア株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_893555d1-f2af-443e-9b05-6702df779ff0_small.webp" alt="富士通株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">Webサイトの世界観をこだわって再現できるStudioの表現力。毎月10時間かかっていたセキュリティ対応の工数もゼロに</p><div class="co"><i style="background:#EA0000"></i><span>富士通株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_c19d805b-0f69-4df2-a57b-8333ccd94cda_small.webp" alt="住信SBIネット銀行株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">Studioで制作したWebサイトによって初期稼働の重要指標が3.5倍も向上。Studioの導入で得られるメリットとは</p><div class="co"><i style="background:#0564AD"></i><span>住信SBIネット銀行株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-900x279_v-fs_webp_3b27f0c3-6e7b-4299-abe1-23a72622f7d3_small.webp" alt="カシオ計算機株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">高品質なLPを1週間で構築！Studio導入で新規アプリ登録者目標130%を達成</p><div class="co"><i style="background:#0A3282"></i><span>カシオ計算機株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-600x186_v-fs_webp_db9216ec-5b58-4d9d-bed0-1cbec2e1f3d3_small.webp" alt="SOMPOホールディングス株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">デザイナーだけでオフィシャルサイトを制作。リリースを1ヶ月早めて、英語版サイトも無理なく制作できたノーコードツールの力</p><div class="co"><i style="background:#B1011E"></i><span>SOMPOホールディングス株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_560507a6-9388-4a01-9d30-0473f51c7e28_small.webp" alt="株式会社ルネサンスのロゴ画像"></div></div><div class="car__body"><p class="car__text">コロナ禍で新規事業の立ち上げが急務に。オンラインレッスンを成功へ導いたノーコードWeb制作</p><div class="co"><i style="background:#D70545"></i><span>株式会社ルネサンス</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1408x530_v-fms_webp_21a805d3-14a3-4835-850d-f11373be2b7c_small.webp" alt="伊藤忠商事株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">14サイトの管理をStudioに一本化。伊藤忠商事が実現したコスト40%削減とセキュリティ対応の効率化</p><div class="co"><i style="background:#E83816"></i><span>伊藤忠商事株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_4328ed73-86cc-426b-a242-00418e5d45fa_small.webp" alt="伊藤忠テクノソリューションズのロゴ画像"></div></div><div class="car__body"><p class="car__text">散在するWebサイトを統合し、PV225%増・CV10倍超。伊藤忠テクノソリューションズのStudio活用術</p><div class="co"><i style="background:#0071DC"></i><span>伊藤忠テクノソリューションズ</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_ac569072-651a-4de7-ab23-ef149ada9fcb_small.webp" alt="ウェルスナビ株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">テック企業らしさと誠実さの両立。ウェルスナビがStudioで実現した採用ブランディング</p><div class="co"><i style="background:#E83816"></i><span>ウェルスナビ株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_05abfa6a-02b4-4f16-a3a3-15fe3bc1b099_small.webp" alt="株式会社くふうウェディングのロゴ画像"></div></div><div class="car__body"><p class="car__text">既存ドメインを活かしながらLP制作を高速化。Studioで実現した“デザイナー主導”のWeb運用</p><div class="co"><i style="background:#E83816"></i><span>株式会社くふうウェディング</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-900x360_v-fs_webp_1744d6b0-2025-403e-aeb4-bebcfd4f56df_small.webp" alt="株式会社東急キッズベースキャンプのロゴ画像"></div></div><div class="car__body"><p class="car__text">エンジニア不在でも運用を内製化。広報・マーケティングチームがStudioで実現したスピーディなサイト更新</p><div class="co"><i style="background:#E83816"></i><span>株式会社東急キッズベースキャンプ</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-600x186_v-fs_webp_c08a696a-7754-4049-a8da-22d1f8e38296_small.webp" alt="株式会社日本経済新聞社のロゴ画像"></div></div><div class="car__body"><p class="car__text">月間UB数が600%増。外部依存→内製化により実現した、事業成長を加速させるサイト運営</p><div class="co"><i style="background:#E83816"></i><span>株式会社日本経済新聞社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_ce6744de-4f5c-494b-b1b0-84e5dd2b0aac_small.webp" alt="東急株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">“耐久性”と“機動性”を両立。東急グループのDXを加速させた新卒採用サイトリニューアル</p><div class="co"><i style="background:#E83816"></i><span>東急株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_8b6a1f95-5459-4556-9c53-8c3a953e584b_small.webp" alt="オムロン株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">オムロンが実践した、開発リソースに依存しないWeb内製化。厳格なセキュリティ基準をクリアし、工数を最大10分の1に削減</p><div class="co"><i style="background:#0071DC"></i><span>オムロン株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_483999ae-6493-45a0-b195-ed7bbd516676_small.webp" alt="ソニーネットワークコミュニケーションズ株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">新規事業のLPを1ヶ月で内製・公開。大手企業のアクセシビリティ要件をStudioで解決</p><div class="co"><i style="background:#003366"></i><span>ソニーネットワークコミュニケーションズ株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-600x186_2e0fa924-5a00-49d1-b980-22333bb5a217.svg" alt="アニコム損害保険株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">「アニコム損害保険」のお問い合わせページをノーコード化──運用効率と顧客体験をアップデート。</p><div class="co"><i style="background:#8DC220"></i><span>アニコム損害保険株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-600x186_d984d7a6-8d05-4aa4-b682-89addfe2f77c.svg" alt="株式会社マルイユナイトのロゴ画像"></div></div><div class="car__body"><p class="car__text">制作期間52%短縮、コスト80%削減。エポスカードLP内製化で丸井グループのDXを加速</p><div class="co"><i style="background:#CBC7C1"></i><span>株式会社マルイユナイト</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_54853357-046f-4cc3-9c90-2e8076d77216_small.webp" alt="パーソルキャリア株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">運用の効率性とセキュリティを両立。約200ページにおよぶ大規模サイト移行プロジェクトの舞台裏</p><div class="co"><i style="background:#97999B"></i><span>パーソルキャリア株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_893555d1-f2af-443e-9b05-6702df779ff0_small.webp" alt="富士通株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">Webサイトの世界観をこだわって再現できるStudioの表現力。毎月10時間かかっていたセキュリティ対応の工数もゼロに</p><div class="co"><i style="background:#EA0000"></i><span>富士通株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_c19d805b-0f69-4df2-a57b-8333ccd94cda_small.webp" alt="住信SBIネット銀行株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">Studioで制作したWebサイトによって初期稼働の重要指標が3.5倍も向上。Studioの導入で得られるメリットとは</p><div class="co"><i style="background:#0564AD"></i><span>住信SBIネット銀行株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-900x279_v-fs_webp_3b27f0c3-6e7b-4299-abe1-23a72622f7d3_small.webp" alt="カシオ計算機株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">高品質なLPを1週間で構築！Studio導入で新規アプリ登録者目標130%を達成</p><div class="co"><i style="background:#0A3282"></i><span>カシオ計算機株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-600x186_v-fs_webp_db9216ec-5b58-4d9d-bed0-1cbec2e1f3d3_small.webp" alt="SOMPOホールディングス株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">デザイナーだけでオフィシャルサイトを制作。リリースを1ヶ月早めて、英語版サイトも無理なく制作できたノーコードツールの力</p><div class="co"><i style="background:#B1011E"></i><span>SOMPOホールディングス株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_560507a6-9388-4a01-9d30-0473f51c7e28_small.webp" alt="株式会社ルネサンスのロゴ画像"></div></div><div class="car__body"><p class="car__text">コロナ禍で新規事業の立ち上げが急務に。オンラインレッスンを成功へ導いたノーコードWeb制作</p><div class="co"><i style="background:#D70545"></i><span>株式会社ルネサンス</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1408x530_v-fms_webp_21a805d3-14a3-4835-850d-f11373be2b7c_small.webp" alt="伊藤忠商事株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">14サイトの管理をStudioに一本化。伊藤忠商事が実現したコスト40%削減とセキュリティ対応の効率化</p><div class="co"><i style="background:#E83816"></i><span>伊藤忠商事株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_4328ed73-86cc-426b-a242-00418e5d45fa_small.webp" alt="伊藤忠テクノソリューションズのロゴ画像"></div></div><div class="car__body"><p class="car__text">散在するWebサイトを統合し、PV225%増・CV10倍超。伊藤忠テクノソリューションズのStudio活用術</p><div class="co"><i style="background:#0071DC"></i><span>伊藤忠テクノソリューションズ</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_ac569072-651a-4de7-ab23-ef149ada9fcb_small.webp" alt="ウェルスナビ株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">テック企業らしさと誠実さの両立。ウェルスナビがStudioで実現した採用ブランディング</p><div class="co"><i style="background:#E83816"></i><span>ウェルスナビ株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_05abfa6a-02b4-4f16-a3a3-15fe3bc1b099_small.webp" alt="株式会社くふうウェディングのロゴ画像"></div></div><div class="car__body"><p class="car__text">既存ドメインを活かしながらLP制作を高速化。Studioで実現した“デザイナー主導”のWeb運用</p><div class="co"><i style="background:#E83816"></i><span>株式会社くふうウェディング</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-900x360_v-fs_webp_1744d6b0-2025-403e-aeb4-bebcfd4f56df_small.webp" alt="株式会社東急キッズベースキャンプのロゴ画像"></div></div><div class="car__body"><p class="car__text">エンジニア不在でも運用を内製化。広報・マーケティングチームがStudioで実現したスピーディなサイト更新</p><div class="co"><i style="background:#E83816"></i><span>株式会社東急キッズベースキャンプ</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-600x186_v-fs_webp_c08a696a-7754-4049-a8da-22d1f8e38296_small.webp" alt="株式会社日本経済新聞社のロゴ画像"></div></div><div class="car__body"><p class="car__text">月間UB数が600%増。外部依存→内製化により実現した、事業成長を加速させるサイト運営</p><div class="co"><i style="background:#E83816"></i><span>株式会社日本経済新聞社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_ce6744de-4f5c-494b-b1b0-84e5dd2b0aac_small.webp" alt="東急株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">“耐久性”と“機動性”を両立。東急グループのDXを加速させた新卒採用サイトリニューアル</p><div class="co"><i style="background:#E83816"></i><span>東急株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_8b6a1f95-5459-4556-9c53-8c3a953e584b_small.webp" alt="オムロン株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">オムロンが実践した、開発リソースに依存しないWeb内製化。厳格なセキュリティ基準をクリアし、工数を最大10分の1に削減</p><div class="co"><i style="background:#0071DC"></i><span>オムロン株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-1200x372_v-fms_webp_483999ae-6493-45a0-b195-ed7bbd516676_small.webp" alt="ソニーネットワークコミュニケーションズ株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">新規事業のLPを1ヶ月で内製・公開。大手企業のアクセシビリティ要件をStudioで解決</p><div class="co"><i style="background:#003366"></i><span>ソニーネットワークコミュニケーションズ株式会社</span></div></div></a><a class="car__item" href="#"><div class="car__thumb"><div class="car__logo"><img src="assets/img/s-600x186_2e0fa924-5a00-49d1-b980-22333bb5a217.svg" alt="アニコム損害保険株式会社のロゴ画像"></div></div><div class="car__body"><p class="car__text">「アニコム損害保険」のお問い合わせページをノーコード化──運用効率と顧客体験をアップデート。</p><div class="co"><i style="background:#8DC220"></i><span>アニコム損害保険株式会社</span></div></div></a></div>
+    <div class="car__bar">
+      <a class="btn-outline" href="#"><span>全ての導入事例を見る</span><span class="circ circ--blue"><span class="circ__in"><img src="assets/img/s-24x24_878cfe0e-8886-4f29-a6b1-2e88eaeae889.svg" alt=""><img src="assets/img/s-24x24_878cfe0e-8886-4f29-a6b1-2e88eaeae889.svg" alt=""></span></span></a>
+      <div class="car__ctrl"><button class="cbtn cbtn--blue" id="carPrev" aria-label="前へ"><svg viewBox="0 0 448 512" width="13" height="15" aria-hidden="true"><path fill="currentColor" d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.2 288H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H109.3L214.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></button><button class="cbtn cbtn--gray" id="carPause" aria-label="一時停止"><span class="ic-pause"><svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path fill="currentColor" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></span><span class="ic-play"><svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></span></button><button class="cbtn cbtn--blue" id="carNext" aria-label="次へ"><svg viewBox="0 0 448 512" width="12" height="14" aria-hidden="true"><path fill="currentColor" d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224H32c-17.7 0-32 14.3-32 32s14.3 32 32 32h306.7L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></svg></button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SUPPORT ===== -->
+<section class="panel pad support" id="support">
+  <div class="head"><div class="lbl "><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Support</span></div><h2>国産ならではの丁寧なサポートで<br>サイト制作から運用まで支援します</h2></div>
+  <ul class="sup"><li><div class="sup__txt"><span class="sup__chip"><i></i>Support</span><h3>担当者によるサポート</h3><p>貴社の専任担当が、専用のSlackやオンラインMTGにてサポートします。<br>Studioの使い方はもちろん、ツール連携・SEO等のご質問も対応可能です。<br>※プランに応じて対応可能なサポート範囲が異なります。</p></div><img class="sup__img" src="assets/img/s-1128x586_v-fs_webp_ec7602a4-89c6-4853-a42f-e02a8c9bef68_small.webp" width="560" height="290" alt=""></li><li><div class="sup__txt"><span class="sup__chip"><i></i>Community</span><h3>ユーザーコミュニティ</h3><p>Studioユーザー同士で知見を共有できるコミュニティをご用意しています。<br>「多言語対応サイトを作りたい」「こんなアニメーションはできる？」など、<br>他のユーザーさまからヒントを得ることができます。</p></div><img class="sup__img" src="assets/img/s-1128x586_v-fs_webp_70ced3a5-95b9-4107-8e5b-9852a4f3b66c_small.webp" width="560" height="290" alt=""></li><li><div class="sup__txt"><span class="sup__chip"><i></i>Experts</span><h3>制作パートナー</h3><p>Studioでのサイト制作/運用の経験が豊富な、200以上のパートナーと提携。<br>新規のサイト制作や運用内製化など、<br>様々なニーズに合わせてご紹介が可能です。</p></div><img class="sup__img" src="assets/img/s-1128x586_v-fs_webp_969d6fec-d0d3-40fa-9826-5d4cc0b15b3a_small.webp" width="560" height="290" alt=""></li><li><div class="sup__txt"><span class="sup__chip"><i></i>Academy</span><h3>豊富な学習コンテンツ</h3><p>動画やセミナー・記事・ワークショップなど、<br>使い方を学べるコンテンツを多数ご用意。<br>サイト制作の経験がない方でも、スムーズにお使いいただけます。</p></div><img class="sup__img" src="assets/img/s-1128x586_v-fs_webp_3f1f810e-aefa-417d-a6f9-358f8147f281_small.webp" width="560" height="290" alt=""></li></ul>
+</section>
+
+<!-- ===== SECURITY (hidden on the original at every width; kept hidden) ===== -->
+<section class="panel security" hidden aria-hidden="true"></section>
+
+<!-- ===== CUSTOM PROXY ===== -->
+<section class="split proxy" id="proxy">
+  <div class="panel proxy__txt">
+    <div class="lbl "><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Custom Proxy</span></div>
+    <h2>サイトの一部から、<br>スモールスタートも可能</h2>
+    <p>今お持ちのWebサイトはそのままに、ランディングページ・キャンペーンサイトなど、<br>更新頻度の高いページのみをノーコード化することが可能です。</p>
+    <a class="link-arrow" href="#"><span>カスタムプロキシについて詳しく見る</span><span class="circ circ--blue"><span class="circ__in"><img src="assets/img/s-24x24_878cfe0e-8886-4f29-a6b1-2e88eaeae889.svg" alt=""><img src="assets/img/s-24x24_878cfe0e-8886-4f29-a6b1-2e88eaeae889.svg" alt=""></span></span></a>
+  </div>
+  <div class="panel proxy__img"><img src="assets/img/s-1240x1148_v-fms_webp_cdaba038-f245-4fba-8470-78fddfbabc6f_middle.webp" alt=""></div>
+</section>
+
+<!-- ===== RESOURCE ===== -->
+<section class="split resource" id="resource">
+  <div class="panel resource__bg"></div>
+  <div class="panel resource__main">
+    <div class="head head--tight"><div class="lbl "><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Resource</span></div><h2>お役立ち資料</h2></div>
+    <nav class="res"><a href="#" class="res__row"><span class="res__thumb"><img src="assets/img/s-495x280_webp_66610329-cd95-4fc3-b1da-0062fa2d0b98.webp" width="123" height="70" alt=""></span><h3>WordPressとStudioの違いとは？</h3><span class="res__dl"><span class="u">ダウンロード</span><span class="res__ic"><span class="dl dl--w"><img class="dl__a" src="assets/img/s-9x10_81655779-8203-4479-8272-63f47077ccac.svg" alt=""><img class="dl__b" src="assets/img/s-10x2_d37bf27b-d4d6-4bed-83b9-29200ee4e40d.svg" alt=""></span></span></span></a><a href="#" class="res__row"><span class="res__thumb"><img src="assets/img/s-3840x2160_v-frms_webp_70df377f-71d4-456b-8465-073b713a359a_small.webp" width="123" height="70" alt=""></span><h3>エンタープライズ企業のためのLP運用ガイド</h3><span class="res__dl"><span class="u">ダウンロード</span><span class="res__ic"><span class="dl dl--w"><img class="dl__a" src="assets/img/s-9x10_81655779-8203-4479-8272-63f47077ccac.svg" alt=""><img class="dl__b" src="assets/img/s-10x2_d37bf27b-d4d6-4bed-83b9-29200ee4e40d.svg" alt=""></span></span></span></a><a href="#" class="res__row"><span class="res__thumb"><img src="assets/img/s-1920x1080_v-frms_webp_bbb2de8f-f376-435f-9c27-d31e71febfdf_small.webp" width="123" height="70" alt=""></span><h3>内製化で実現する新しいサイトリニューアル</h3><span class="res__dl"><span class="u">ダウンロード</span><span class="res__ic"><span class="dl dl--w"><img class="dl__a" src="assets/img/s-9x10_81655779-8203-4479-8272-63f47077ccac.svg" alt=""><img class="dl__b" src="assets/img/s-10x2_d37bf27b-d4d6-4bed-83b9-29200ee4e40d.svg" alt=""></span></span></span></a></nav>
+  </div>
+</section>
+
+<!-- ===== PLAN ===== -->
+<section class="panel pad plan" id="plan">
+  <div class="head"><div class="lbl "><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Plan</span></div><h2>要件に合わせて<br>適切なプランをご提案いたします</h2></div>
+  <div class="plans"><div class="pl"><h3>Business</h3><div class="pl__tag"><span>小規模サイト</span>での利用におすすめ</div>
+    <div class="pl__price"><span class="y">¥</span><span class="n">3,980</span><span class="m">/月</span></div>
+    <div class="pl__grp"><p class="pl__gh">共通機能</p><ul><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w4">ページ数 </span><span class="w6">300</span></span></li><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">バージョン管理 120日間</span></span></li><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">独自ドメイン接続/公開</span></span></li><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w4">GA、GTM連携</span></span></li><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w4">有料プラン専用サポート</span></span></li></ul></div><div class="pl__grp"><p class="pl__gh">共通機能</p><ul><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">リダイレクト</span></span></li><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">権限制限(公開設定を除く)</span></span></li><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">Webhook連携</span></span></li></ul></div>
+    
+    <a class="pl__cta" href="/apply">無料で申し込む</a></div><div class="pl"><h3>Business Plus</h3><div class="pl__tag"><span>複数人</span>での利用におすすめ</div>
+    <div class="pl__price"><span class="y">¥</span><span class="n">9,980</span><span class="m">/月</span></div>
+    <div class="pl__grp"><p class="pl__gh">Businessプランに加えて</p><ul><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w7 blue">高度な権限制限</span></span></li><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w7 blue">優先サポート対応</span></span></li><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">アクティビティログ</span><span class="w7 blue">30日間</span></span></li><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w4">カスタムヘッダー</span></span></li></ul></div>
+    <div class="pl__grp pl__grp--add"><p class="pl__gh">アドオン（有料）</p><ul><li class="plus"><svg viewBox="0 0 448 512" width="14" height="16" aria-hidden="true"><path fill="currentColor" d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192V432c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z"/></svg><span class="w6">カスタムプロキシ</span></li></ul></div><a class="pl__more" href="#proxy">詳しく見る</a>
+    <a class="pl__cta" href="/apply">無料で申し込む</a></div><div class="pl"><h3>Enterprise</h3><div class="pl__tag"><span>多様なニーズ</span>に対応可能</div>
+    <p class="pl__quote">要見積り</p>
+    <div class="pl__grp"><p class="pl__gh">共通機能</p><ul><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">大規模アクセスにも対応可能</span></span></li><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w4">ページ数 </span><span class="w6">無制限</span></span></li><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">SLA99.9%保証</span></span></li><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">同時接続数保証</span></span></li><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">アクティビティログ360日間</span></span></li><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">IPアドレス制限</span></span></li><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w4">銀行振込でのお支払い</span></span></li><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w4">専用Slackチャネル</span></span></li><li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w4">専任サポート</span></span></li></ul></div>
+    
+    <a class="pl__cta" href="/apply">無料で申し込む</a></div></div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="split faq" id="faq">
+  <div class="panel faq__head"><div class="head head--left"><div class="lbl "><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Q&amp;A</span></div><h2>よくあるご質問</h2></div></div>
+  <div class="panel faq__list"><div class="tg"><button class="tg__btn" aria-expanded="false"><span class="q">Q.</span><span class="t">SEO対策は可能ですか？</span><span class="tg__ic"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 8.6l-6 6 1.4 1.4 4.6-4.6 4.6 4.6 1.4-1.4z"/></svg></span></button><div class="tg__body"><div class="tg__inner"><p>はい、SEO対策のために以下のような設定が可能です。</p><p>・ページのタイトル・説明文・カバー画像の設定</p><p>・HTMLタグの設定</p><p>・サイトマップ（sitemap.xml）送信</p><p>その他にSEO設定をこちらの記事でまとめています。</p></div></div></div><div class="tg"><button class="tg__btn" aria-expanded="false"><span class="q">Q.</span><span class="t">コンテンツやデザインデータのバックアップについて</span><span class="tg__ic"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 8.6l-6 6 1.4 1.4 4.6-4.6 4.6 4.6 1.4-1.4z"/></svg></span></button><div class="tg__body"><div class="tg__inner"><p>公開データは公開時にデータをバックアップし保管、デザインデータは定期操作ごとにバックアップし保管しております。</p><p>システム構成はコード化して管理しており、迅速な復旧が可能です。保持期間については、3年以上の保存を行なってます。</p><p>管理画面にて操作可能なデザインデータに関しては各プランごとに復元可能な期間が制限されております。</p><p>料金ページ（https://Studio.design/ja/pricing）の「バージョン管理」をご参照ください。</p></div></div></div></div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="panel ftr" id="contact">
+  <div class="ftr__top">
+    <p class="ftr__site"><span>よやく台帳</span><span>飲食店向け 予約・電話管理</span></p>
+    <div class="ftr__btns">
+      <a class="btn-outline btn-outline--ftr" href="/apply"><span>自社での活用を相談する</span><span class="circ circ--blue"><span class="circ__in"><img src="assets/img/s-24x24_878cfe0e-8886-4f29-a6b1-2e88eaeae889.svg" alt=""><img src="assets/img/s-24x24_878cfe0e-8886-4f29-a6b1-2e88eaeae889.svg" alt=""></span></span></a>
+      <a class="cta-blue" href="/apply"><img src="assets/img/s-512x256_webp_307a9d54-7185-4fd6-8628-241e5dc082fc.webp" width="128" height="64" alt=""><span class="chip3 chip3--w">3分でわかる</span><span class="cta-blue__label">法人向け製品資料を受け取る</span><span class="dl dl--ftr"><img class="dl__a" src="assets/img/s-9x10_81655779-8203-4479-8272-63f47077ccac.svg" alt=""><img class="dl__b" src="assets/img/s-10x2_d37bf27b-d4d6-4bed-83b9-29200ee4e40d.svg" alt=""></span></a>
+    </div>
+  </div>
+  <div class="ftr__bottom">
+    <ul class="ftr__nav"><li><a href="#top">Top</a></li><li><a href="#case">導入事例</a></li><li><a href="/apply">お役立ち資料</a></li><li><a href="#support">サポート</a></li><li><a href="/apply">お問い合わせ</a></li></ul>
+    <div class="ftr__right">
+      <img class="ftr__mark" src="assets/img/s-800x82_ca5caadd-2d2c-4f27-828b-9b2820cf08b5.svg" width="800" height="82" alt="Studio.Business">
+      <div class="ftr__legal"><a href="#">利用規約・プライバシーポリシー<span class="ext"><svg viewBox="0 0 448 512" width="12" height="14" aria-hidden="true"><path fill="currentColor" d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224H32c-17.7 0-32 14.3-32 32s14.3 32 32 32h306.7L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></svg></span></a><i class="vdiv"></i><a href="#">運営会社<span class="ext"><svg viewBox="0 0 448 512" width="12" height="14" aria-hidden="true"><path fill="currentColor" d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224H32c-17.7 0-32 14.3-32 32s14.3 32 32 32h306.7L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></svg></span></a><p class="copy">© 2026 よやく台帳</p></div>
+    </div>
+  </div>
+</footer>
+</main>
+</div>
+
+<!-- ===== FLOATING BANNER ===== -->
+<div class="fb" id="fb">
+  <button class="fb__toggle" id="fbToggle" aria-label="閉じる"><span class="fb__label">製品資料をダウンロード</span><span class="fb__ic fb__ic--minus"><svg viewBox="0 0 448 512" width="10" height="10" aria-hidden="true"><path fill="currentColor" d="M432 256c0 17.7-14.3 32-32 32L48 288c-17.7 0-32-14.3-32-32s14.3-32 32-32l352 0c17.7 0 32 14.3 32 32z"/></svg></span><span class="fb__ic fb__ic--plus"><svg viewBox="0 0 448 512" width="14" height="16" aria-hidden="true"><path fill="currentColor" d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192V432c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z"/></svg></span></button>
+  <a class="fb__card" href="/apply"><span class="fb__imgbox"><img src="assets/img/s-480x423_webp_2dfce807-e286-49ac-afc8-aa604aa9093e.webp" alt=""></span>
+    <span class="fb__panel"><span class="fb__txt"><span>更新しやすいWebサイトで</span><span><span class="hl">マーケティング</span>が進む</span></span>
+    <span class="fb__btn"><img src="assets/img/s-512x256_webp_307a9d54-7185-4fd6-8628-241e5dc082fc.webp" width="64" height="32" alt=""><span>製品資料を受け取る</span><img class="fb__dl" src="assets/img/s-48x48_webp_5355ddaa-d3be-4cb3-9ac0-9aa99138a0f8.webp" width="12" height="12" alt=""></span></span></a>
+</div>
+<script>
+// FAQ accordion
+document.querySelectorAll('.tg__btn').forEach(btn=>btn.addEventListener('click',()=>{const t=btn.parentElement;const o=t.classList.toggle('open');btn.setAttribute('aria-expanded',o);
+  document.querySelector('.faq').classList.toggle('is-open',!!document.querySelector('.tg.open'));}));
+// carousel (17 items x3 clones, centered, 3s autoplay, 600ms slide)
+(()=>{const track=document.getElementById('carTrack'),car=document.getElementById('car');if(!track)return;
+ const N=track.children.length/3,W=336;let i=N+8,timer=null,playing=true;
+ const pos=(anim=true)=>{track.style.transition=anim?'':'none';const off=car.clientWidth/2-W/2-i*W;track.style.transform=`translateX(${off}px)`;};
+ track.addEventListener('transitionend',()=>{if(i>=2*N){i-=N;pos(false)}else if(i<N){i+=N;pos(false)}});
+ const go=d=>{i+=d;pos(true)};
+ const start=()=>{clearInterval(timer);if(playing)timer=setInterval(()=>go(1),3000)};
+ document.getElementById('carNext').onclick=()=>{go(1);start()};
+ document.getElementById('carPrev').onclick=()=>{go(-1);start()};
+ const pb=document.getElementById('carPause');pb.onclick=()=>{playing=!playing;pb.classList.toggle('is-paused',!playing);pb.setAttribute('aria-label',playing?'一時停止':'再生');start()};
+ track.addEventListener('mouseenter',()=>clearInterval(timer));track.addEventListener('mouseleave',start);
+ pos(false);start();window.addEventListener('resize',()=>pos(false));
+ window.__car={set:k=>{i=k;pos(false)}};})();
+// floating banner minimise
+(()=>{const fb=document.getElementById('fb');document.getElementById('fbToggle').onclick=()=>fb.classList.toggle('is-min');})();
+
+</script>
+</body>
+</html>
