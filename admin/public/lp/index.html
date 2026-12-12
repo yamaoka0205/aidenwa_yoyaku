@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>よやく台帳｜電話の予約を、台帳にそのまま</title>
+<meta name="description" content="紙やExcelで予約を書いている飲食店向け。AIが電話を受け、予約台帳へ自動登録するクラウドサービス。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<div class="page">
+<header class="hdr">
+  <a class="hdr__brand" href="index.html#top"><strong class="hdr__logo">よやく台帳</strong><img class="hdr__sep" src="assets/img/s-1x10_b6d69c0a-38d9-45d9-a023-27db18fdf08e.svg" width="1" height="10" alt=""><span>飲食店向け 予約・電話管理</span></a>
+  <nav class="hdr__nav"><ul>
+    <li><a href="#issue">課題</a></li>
+    <li><a href="feature.html">機能</a></li>
+    <li><a href="plan.html">料金</a></li>
+    <li><a href="faq.html">よくある質問</a></li>
+    <li><a href="/login">ログイン</a></li>
+  </ul><a class="hdr__btn" href="/apply">無料で申し込む</a></nav>
+  <button class="burger" type="button" aria-label="メニューを開く" aria-controls="mobileMenu" aria-expanded="false"><i></i><i></i></button>
+</header>
+<div class="menu" id="mobileMenu" hidden>
+  <div class="menu__ov" data-menu-close></div>
+  <div class="menu__panel" role="dialog" aria-modal="true" aria-label="メニュー">
+    <button class="menu__close" type="button" aria-label="メニューを閉じる" data-menu-close><i></i><i></i></button>
+    <ul class="mnav">
+      <li><a href="#issue" data-menu-close>課題</a></li>
+      <li><a href="feature.html" data-menu-close>機能</a></li>
+      <li><a href="plan.html" data-menu-close>料金</a></li>
+      <li><a href="faq.html" data-menu-close>よくある質問</a></li>
+      <li><a href="/login" data-menu-close>ログイン</a></li>
+      <li><a href="/apply" data-menu-close>無料で申し込む</a></li>
+    </ul>
+  </div>
+</div>
+<main id="top">
+
+<section class="hero">
+  <div class="device" aria-hidden="false">
+    <div class="device__screen" id="heroScreen" aria-label="予約台帳画面">
+      <img class="device__shot" src="assets/img/product/yoyaku-ledger-ui.jpg" alt="予約台帳の画面イメージ">
+    </div>
+    <img class="device__frame" src="assets/img/apple/macbook-pro-14-silver.png" width="3860" height="2540" alt="MacBook Pro">
+  </div>
+  <div class="hero__copy">
+    <h1 class="hero__title">電話の予約を、<br>台帳にそのまま。</h1>
+    <ul class="hero__list">
+      <li><img src="assets/img/s-20x20_8d1a040b-ff12-4d49-bb5e-ef6e829e1394.svg" width="20" height="20" alt="">接客中に電話へ出られず、予約を取りこぼす</li>
+      <li><img src="assets/img/s-20x20_8d1a040b-ff12-4d49-bb5e-ef6e829e1394.svg" width="20" height="20" alt="">紙やExcelへの転記で聞き間違い・記入漏れ</li>
+    </ul>
+    <p class="hero__lead">AIが電話を受け、空席を見て予約を確定。<br>同じ台帳に、自動で並びます。</p>
+    <div class="hero__ctas">
+      <a class="cta-doc" href="/apply"><img class="cta-doc__thumb" src="assets/img/product/cta-thumb.png" width="128" height="64" alt=""><span class="cta-doc__label">無料で申し込む</span><span class="dl "><img class="dl__a" src="assets/img/s-11x13_0e4be4fb-c803-4a7c-920f-e507d8e04383.svg" alt=""><img class="dl__b" src="assets/img/s-12x2_ce19c7e1-ca67-4206-a98d-e0d2bd35c4d7.svg" alt=""></span></a>
+      <a class="hero__consult" href="plan.html"><span>料金を見る</span><span class="circ circ--white"><span class="circ__in"><img src="assets/img/s-24x24_c9295b37-ff4f-4ed8-abf7-ea87f257ea2d.svg" alt=""><img src="assets/img/s-24x24_c9295b37-ff4f-4ed8-abf7-ea87f257ea2d.svg" alt=""></span></span></a>
+    </div>
+    <div class="hero__badge-card">
+      <p class="k">料金の目安（税別）</p>
+      <p class="v">基本 3,000円／月 ＋ 通話 50円／分<br>初期費用 0円・申し込み時カード不要</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel stats stats--slim" id="case">
+  <h2 class="stats__h"><span class="s">予約管理はまだ紙や表計算。</span><span class="b">電話</span><span class="s">と</span><span class="b">台帳</span><span class="s">を、ひとつに。</span></h2>
+  <ul class="flow">
+    <li><span class="flow__n">1</span><h3>AIが電話で予約を受ける</h3><p>人数・日時・名前を聞き取り、空席と照合して確定します。答えられない内容は人間へ引き継ぎます。</p></li>
+    <li><span class="flow__n">2</span><h3>台帳に自動で並ぶ</h3><p>電話で取った予約も、手で入れた予約も、同じタイムラインに並びます。</p></li>
+    <li><span class="flow__n">3</span><h3>今日の席が一目でわかる</h3><p>卓ごとの予約状況と「今」の位置がわかるので、忙しい時間帯でも迷いません。</p></li>
+  </ul>
+</section>
+
+<section class="panel dark" id="issue">
+  <div class="dark__bg"></div>
+  <div class="head head--dark"><div class="lbl "><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Issue</span></div><h2 class="h-issue">少人数の現場ほど、<br>電話と台帳が<br>ボトルネックになります</h2></div>
+  <ul class="issues">
+    <li><div class="issues__ic" style="background-image:url(assets/img/product/issue-miss.png)"></div><h3>接客・調理中に電話へ出られず<br>予約や問い合わせを取りこぼす</h3></li>
+    <li><div class="issues__ic" style="background-image:url(assets/img/product/issue-paper.png)"></div><h3>紙やExcelへの転記で<br>聞き間違い・記入漏れが起きる</h3></li>
+    <li><div class="issues__ic" style="background-image:url(assets/img/product/issue-system.png)"></div><h3>予約システムは難しそうで<br>まだ入れていない</h3></li>
+  </ul>
+  <div class="head head--dark sol-head"><div class="lbl "><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Solution</span></div><h2 class="h-sol">よやく台帳なら、<br>電話受付と予約管理が最初から一体</h2></div>
+  <div class="sol-circle" aria-label="よやく台帳の解決イメージ">
+    <div class="sol-marquee"><div class="sol-marquee__track"><img src="assets/img/s-3410x116_f24dc9d8-ba07-4dc2-acf3-ef5009a62479.svg" width="3430" height="117" alt=""><img src="assets/img/s-3410x116_f24dc9d8-ba07-4dc2-acf3-ef5009a62479.svg" width="3430" height="117" alt=""></div></div>
+    <img class="sol-glass" src="assets/img/solution-circle-glass.webp" alt="">
+    <img class="sol-rings" src="assets/img/s-1708x1708_89c1102d-684a-4add-bd5a-48f4be4bc7cf.svg" alt="">
+    <div class="sol-hub"><span class="sol-hub__brand">よやく台帳</span><span class="sol-hub__sub">電話 × 台帳</span></div>
+    <ul class="sol-orbit">
+      <li style="--i:0"><img src="assets/img/product/sol-ai.png" width="120" height="120" alt=""><span>AI電話受付</span></li>
+      <li style="--i:1"><img src="assets/img/product/sol-seat.png" width="120" height="120" alt=""><span>空席判定</span></li>
+      <li style="--i:2"><img src="assets/img/product/sol-ledger.png" width="120" height="120" alt=""><span>予約台帳</span></li>
+      <li style="--i:3"><img src="assets/img/product/sol-manual.png" width="120" height="120" alt=""><span>手動登録</span></li>
+      <li style="--i:4"><img src="assets/img/product/sol-table.png" width="120" height="120" alt=""><span>席・AI枠</span></li>
+      <li style="--i:5"><img src="assets/img/product/sol-faq.png" width="120" height="120" alt=""><span>FAQ応答</span></li>
+      <li style="--i:6"><img src="assets/img/product/sol-transfer.png" width="120" height="120" alt=""><span>人間へ転送</span></li>
+      <li style="--i:7"><img src="assets/img/product/sol-settings.png" width="120" height="120" alt=""><span>店舗設定</span></li>
+    </ul>
+  </div>
+  <div class="sol-copy">
+    <div class="sol-copy__row"><p>電話を逃さない</p><i class="slash"></i><p>転記しない</p></div>
+    <h2>初めての予約デジタル化に、必要なことだけ</h2>
+    <a class="cta-doc cta-doc--sol" href="/apply"><img class="cta-doc__thumb" src="assets/img/product/cta-thumb.png" width="128" height="64" alt=""><span class="chip3">かんたん</span><span class="cta-doc__label">無料で申し込む</span><span class="dl dl--sol"><img class="dl__a" src="assets/img/s-11x13_0e4be4fb-c803-4a7c-920f-e507d8e04383.svg" alt=""><img class="dl__b" src="assets/img/s-12x2_ce19c7e1-ca67-4206-a98d-e0d2bd35c4d7.svg" alt=""></span></a>
+  </div>
+</section>
+
+<section class="panel benefit b1">
+  <img class="mac-angle mac-angle--left" src="assets/img/mockup/benefit01-angled.png" width="1280" height="720" alt="AI電話受付の画面（斜めMacBook）">
+  <div class="benefit__txt">
+    <div class="lbl"><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Benefit<em>01</em></span></div>
+    <h2><span class="l1">忙しいピークでも</span><span class="l2"><span class="hl">電話を逃さない</span></span></h2>
+    <p>接客や調理の最中でも、AIが一次対応。<br>予約条件を満たせばその場で確定し、<br>判断できない内容だけ人間へ引き継ぎます。</p>
+    <div class="chips"><span><i></i>AI電話受付</span><span><i></i>必要時は転送</span></div>
+  </div>
+</section>
+
+<section class="panel benefit b2">
+  <img class="mac-angle mac-angle--right" src="assets/img/mockup/benefit02-angled.png" width="1280" height="720" alt="予約台帳の画面（斜めMacBook）">
+  <div class="benefit__txt">
+    <div class="lbl"><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Benefit<em>02</em></span></div>
+    <h2><span class="l1">紙やExcelから</span><span class="l2"><span class="hl">ひとつの台帳へ</span></span></h2>
+    <p>電話予約と手動予約が同じ画面に並ぶので、<br>転記の手間と二重管理がなくなります。<br>初めて導入する店舗でも、設定は最小限。</p>
+    <div class="chips"><span><i></i>タイムライン台帳</span><span><i></i>手動登録も同じ画面</span></div>
+  </div>
+</section>
+
+<section class="panel pad feature" id="feature">
+  <div class="head"><div class="lbl "><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Feature</span></div><h2>主な機能</h2></div>
+  <ul class="feat">
+    <li class="feat__lg"><div class="feat__visual"><img src="assets/img/product/yoyaku-phone-ai-ui.jpg" width="1280" height="720" alt="AI電話受付の画面イメージ"></div><div><h3>AI電話受付・予約</h3><p>人数→日付→時刻→名前の順に短く聞き取り。空席判定のあと復唱確認し、確定時だけ「承りました」と案内します。</p></div></li>
+    <li class="feat__lg"><div class="feat__visual"><img src="assets/img/product/yoyaku-ledger-ui.jpg" width="1280" height="720" alt="予約台帳の画面イメージ"></div><div><h3>予約台帳（タイムライン）</h3><p>日付・時間・卓ごとの予約を一覧表示。電話経由と手動登録を同じ台帳で管理できます。</p></div></li>
+    <li class="feat__sm"><img src="assets/img/s-32x32_6f07a844-2108-45cc-a42a-5267d0998754.svg" width="32" height="32" alt=""><div><h3>手動予約登録</h3><p>店頭や電話対応中でも、人数・時刻・名前の順にすぐ登録。</p></div></li>
+    <li class="feat__sm"><img src="assets/img/s-64x64_webp_68dab8db-e13d-4a86-bfbc-484820201a33.webp" width="32" height="32" alt=""><div><h3>席・AI予約枠</h3><p>卓単位で席構成を登録し、AIが使ってよい卓だけを開放。</p></div></li>
+    <li class="feat__sm"><img src="assets/img/s-32x32_6dbe3431-3e48-4414-8073-13cb068c6fb3.svg" width="32" height="32" alt=""><div><h3>営業時間・滞在時間</h3><p>標準利用時間から終了時刻を計算し、重なりを防ぎます。</p></div></li>
+    <li class="feat__sm"><img src="assets/img/s-32x32_a10e279b-9cf5-41df-b2b0-b71d290e6f9e.svg" width="32" height="32" alt=""><div><h3>店舗FAQ応答</h3><p>登録したFAQの範囲で問い合わせに回答。確信がない場合は転送。</p></div></li>
+    <li class="feat__sm"><img src="assets/img/s-32x32_f3e782ce-30a4-4ed9-96de-e085c86de5fd.svg" width="32" height="32" alt=""><div><h3>セルフ申し込み</h3><p>店舗がフォームから申請。運営承認後にログイン可能。</p></div></li>
+    <li class="feat__sm"><img src="assets/img/s-32x32_dc9d3a14-4b56-44e1-8f0e-1a69aad186fc.svg" width="32" height="32" alt=""><div><h3>店舗ごとの分離</h3><p>設定・予約・通話は店舗単位で分離。他店のデータは見えません。</p></div></li>
+  </ul>
+  <p style="margin-top:36px;text-align:center"><a class="link-arrow" href="feature.html"><span>機能の詳細を見る</span><span class="circ circ--blue"><span class="circ__in"><img src="assets/img/s-24x24_878cfe0e-8886-4f29-a6b1-2e88eaeae889.svg" alt=""><img src="assets/img/s-24x24_878cfe0e-8886-4f29-a6b1-2e88eaeae889.svg" alt=""></span></span></a></p>
+</section>
+
+<section class="panel pad story story--product" id="story">
+  <div class="head"><div class="lbl "><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Use Case</span></div><h2>こんな店舗に向いています</h2></div>
+  <ul class="stories">
+    <li><div class="st--plain"><p class="st__chip">個人経営・小規模店</p><h3>紙の予約台帳から卒業したい</h3><p>電話予約は受けているが、予約システムはまだ入れていない店舗。まずは電話と台帳をデジタル化したい場合に。</p></div></li>
+    <li><div class="st--plain"><p class="st__chip">少人数運営</p><h3>ピーク中の電話対応を減らしたい</h3><p>接客・調理・電話を兼任している現場で、取りこぼしと転記ミスを減らしたい場合に。</p></div></li>
+  </ul>
+</section>
+
+<section class="panel pad support" id="support">
+  <div class="head"><div class="lbl "><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Start</span></div><h2>使いはじめるまで、3ステップ</h2></div>
+  <ul class="sup--product">
+    <li><span class="sup__chip"><i></i>01</span><h3>フォームを送る</h3><p>店名と担当者・メールを入れるだけ。申し込み時のカード登録は不要です。</p></li>
+    <li><span class="sup__chip"><i></i>02</span><h3>運営が承認する</h3><p>内容を確認し、問題なければアカウントを発行します。</p></li>
+    <li><span class="sup__chip"><i></i>03</span><h3>メールでログイン</h3><p>届いた情報で管理画面へ。営業時間・席・FAQを設定して開始できます。</p></li>
+    <li><span class="sup__chip"><i></i>Support</span><h3>わからないことは問い合わせ</h3><p>導入後の設定や運用の質問は、申し込み・お問い合わせからどうぞ。</p></li>
+  </ul>
+</section>
+
+<section class="panel pad plan" id="plan">
+  <div class="head"><div class="lbl "><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Plan</span></div>
+    <h2>料金は2つだけ</h2>
+    <p class="plan__lead">毎月の支払いは <strong>基本料 ＋ 通話料</strong>。初期費用0円、申し込み時のカード登録も不要です（税別）。</p>
+  </div>
+
+  <div class="price-sum" aria-label="料金の仕組み">
+    <div class="price-sum__eq">
+      <div class="price-sum__part">
+        <span class="price-sum__k">基本料</span>
+        <span class="price-sum__v"><span class="num">¥3,000</span><small>/月</small></span>
+        <span class="price-sum__s">店舗あたり・固定</span>
+      </div>
+      <span class="price-sum__op" aria-hidden="true">＋</span>
+      <div class="price-sum__part">
+        <span class="price-sum__k">通話料</span>
+        <span class="price-sum__v"><span class="num">¥50</span><small>/分</small></span>
+        <span class="price-sum__s">使った分だけ</span>
+      </div>
+      <span class="price-sum__op price-sum__op--eq" aria-hidden="true">＝</span>
+      <div class="price-sum__part price-sum__part--total">
+        <span class="price-sum__k">その月の請求</span>
+        <span class="price-sum__v price-sum__v--sm">基本＋通話</span>
+        <span class="price-sum__s">通話0分なら基本料のみ</span>
+      </div>
+    </div>
+    <div class="price-ex">
+      <p class="price-ex__h">目安例（税別）</p>
+      <ul>
+        <li><span>通話なし</span><strong class="num">¥3,000</strong><em>/月</em></li>
+        <li><span>月60分（1日約2分）</span><strong class="num">¥6,000</strong><em>/月</em></li>
+        <li><span>月120分（1日約4分）</span><strong class="num">¥9,000</strong><em>/月</em></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="plans plans--simple plans--breakdown">
+    <div class="pl">
+      <p class="pl__role">内訳 1</p>
+      <h3>基本料</h3>
+      <div class="pl__tag"><span>店舗あたり</span>の月額固定</div>
+      <div class="pl__price"><span class="y">¥</span><span class="n num">3,000</span><span class="m">/月</span></div>
+      <p class="pl__note">予約台帳・設定・管理画面を含む基本利用料です。</p>
+      <div class="pl__grp"><p class="pl__gh">含まれるもの</p><ul>
+        <li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">予約台帳・手動登録</span></span></li>
+        <li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">席・営業時間・FAQ設定</span></span></li>
+        <li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">初期費用 0円</span></span></li>
+      </ul></div>
+    </div>
+    <div class="pl">
+      <p class="pl__role">内訳 2</p>
+      <h3>通話料</h3>
+      <div class="pl__tag"><span>使った分だけ</span>加算</div>
+      <div class="pl__price"><span class="y">¥</span><span class="n num">50</span><span class="m">/分</span></div>
+      <p class="pl__note">AI電話受付の従量課金。1分未満は1分。通話のない月は0円です。</p>
+      <div class="pl__grp"><p class="pl__gh">ポイント</p><ul>
+        <li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">着信があった分だけ課金</span></span></li>
+        <li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">申し込み時カード不要</span></span></li>
+        <li><img src="assets/img/s-32x32_webp_965166b8-94c4-4700-bc9a-8b0f5d47d81e.webp" width="16" height="16" alt=""><span><span class="w6">詳細は料金ページへ</span></span></li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="plan__actions">
+    <a class="pl__cta pl__cta--inline" href="/apply">無料で申し込む</a>
+    <a class="link-arrow" href="plan.html"><span>料金の詳細を見る</span><span class="circ circ--blue"><span class="circ__in"><img src="assets/img/s-24x24_878cfe0e-8886-4f29-a6b1-2e88eaeae889.svg" alt=""><img src="assets/img/s-24x24_878cfe0e-8886-4f29-a6b1-2e88eaeae889.svg" alt=""></span></span></a>
+  </div>
+</section>
+
+<section class="split faq" id="faq">
+  <div class="panel faq__head"><div class="head head--left"><div class="lbl "><img src="assets/img/s-20x20_8291bfeb-806c-445d-aeb8-018c1dc525ff.svg" width="20" height="20" alt=""><span>Q&amp;A</span></div><h2>よくあるご質問</h2></div></div>
+  <div class="panel faq__list">
+    <div class="tg"><button class="tg__btn" aria-expanded="false"><span class="q">Q.</span><span class="t">すぐ使えますか？</span><span class="tg__ic"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 8.6l-6 6 1.4 1.4 4.6-4.6 4.6 4.6 1.4-1.4z"/></svg></span></button><div class="tg__body"><div class="tg__inner"><p>運営が承認したあと、登録メールでログインできます。営業時間・席・FAQを設定すれば利用を開始できます。</p></div></div></div>
+    <div class="tg"><button class="tg__btn" aria-expanded="false"><span class="q">Q.</span><span class="t">クレジットカードは必要ですか？</span><span class="tg__ic"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 8.6l-6 6 1.4 1.4 4.6-4.6 4.6 4.6 1.4-1.4z"/></svg></span></button><div class="tg__body"><div class="tg__inner"><p>申し込みのときは不要です。料金は基本料3,000円／月＋通話50円／分（税別）です。</p></div></div></div>
+    <div class="tg"><button class="tg__btn" aria-expanded="false"><span class="q">Q.</span><span class="t">電話と手入力は別の画面ですか？</span><span class="tg__ic"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 8.6l-6 6 1.4 1.4 4.6-4.6 4.6 4.6 1.4-1.4z"/></svg></span></button><div class="tg__body"><div class="tg__inner"><p>同じ台帳です。電話で受けた予約には区別が付くので、一覧でも見分けられます。</p></div></div></div>
+    <div class="tg"><button class="tg__btn" aria-expanded="false"><span class="q">Q.</span><span class="t">AIはどの席でも予約しますか？</span><span class="tg__ic"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 8.6l-6 6 1.4 1.4 4.6-4.6 4.6 4.6 1.4-1.4z"/></svg></span></button><div class="tg__body"><div class="tg__inner"><p>いいえ。店舗がAI予約用に開放した卓だけを使います。当日来店客向けの席を残せます。</p></div></div></div>
+  </div>
+</section>
+<p style="text-align:center;padding:8px 0 24px"><a class="link-arrow" href="faq.html"><span>質問をもっと見る</span><span class="circ circ--blue"><span class="circ__in"><img src="assets/img/s-24x24_878cfe0e-8886-4f29-a6b1-2e88eaeae889.svg" alt=""><img src="assets/img/s-24x24_878cfe0e-8886-4f29-a6b1-2e88eaeae889.svg" alt=""></span></span></a></p>
+
+<footer class="panel ftr" id="contact">
+  <div class="ftr__top">
+    <p class="ftr__site"><span>よやく台帳</span><span>飲食店向け 予約・電話管理</span></p>
+    <div class="ftr__btns">
+      <a class="btn-outline btn-outline--ftr" href="plan.html"><span>料金を見る</span><span class="circ circ--blue"><span class="circ__in"><img src="assets/img/s-24x24_878cfe0e-8886-4f29-a6b1-2e88eaeae889.svg" alt=""><img src="assets/img/s-24x24_878cfe0e-8886-4f29-a6b1-2e88eaeae889.svg" alt=""></span></span></a>
+      <a class="cta-blue" href="/apply"><img src="assets/img/product/cta-thumb.png" width="128" height="64" alt=""><span class="chip3 chip3--w">無料</span><span class="cta-blue__label">申し込みフォームへ</span><span class="dl dl--ftr"><img class="dl__a" src="assets/img/s-9x10_81655779-8203-4479-8272-63f47077ccac.svg" alt=""><img class="dl__b" src="assets/img/s-10x2_d37bf27b-d4d6-4bed-83b9-29200ee4e40d.svg" alt=""></span></a>
+    </div>
+  </div>
+  <div class="ftr__bottom">
+    <ul class="ftr__nav">
+      <li><a href="index.html#top">Top</a></li>
+      <li><a href="feature.html">機能</a></li>
+      <li><a href="plan.html">料金</a></li>
+      <li><a href="faq.html">よくある質問</a></li>
+      <li><a href="/apply">申し込み</a></li>
+    </ul>
+    <div class="ftr__right">
+      <p class="ftr__mark-text">よやく台帳</p>
+      <div class="ftr__legal"><a href="faq.html">よくある質問</a><i class="vdiv"></i><a href="/apply">お問い合わせ</a><p class="copy">© 2026 よやく台帳</p></div>
+    </div>
+  </div>
+</footer>
+</main>
+</div>
+
+<div class="fb" id="fb">
+  <a class="fb__card" href="/apply"><span class="fb__imgbox"><img src="assets/img/product/float-card.png" alt=""></span>
+    <span class="fb__panel"><span class="fb__txt"><span>電話の予約を</span><span><span class="hl">台帳</span>にそのまま</span></span>
+    <span class="fb__btn"><img src="assets/img/product/cta-thumb.png" width="64" height="32" alt=""><span>無料で申し込む</span><img class="fb__dl" src="assets/img/s-48x48_webp_5355ddaa-d3be-4cb3-9ac0-9aa99138a0f8.webp" width="12" height="12" alt=""></span></span></a>
+</div>
+<script>
+document.querySelectorAll('.tg__btn').forEach(btn=>btn.addEventListener('click',()=>{const t=btn.parentElement;const o=t.classList.toggle('open');btn.setAttribute('aria-expanded',o);
+  document.querySelector('.faq').classList.toggle('is-open',!!document.querySelector('.tg.open'));}));
+(()=>{
+  const menu=document.getElementById('mobileMenu');
+  const burger=document.querySelector('.burger');
+  if(!menu||!burger) return;
+  const open=()=>{menu.hidden=false;requestAnimationFrame(()=>menu.classList.add('open'));burger.setAttribute('aria-expanded','true');document.body.style.overflow='hidden';};
+  const close=()=>{menu.classList.remove('open');burger.setAttribute('aria-expanded','false');document.body.style.overflow='';setTimeout(()=>{if(!menu.classList.contains('open')) menu.hidden=true;},300);};
+  burger.addEventListener('click',()=>menu.classList.contains('open')?close():open());
+  menu.querySelectorAll('[data-menu-close]').forEach(el=>el.addEventListener('click',close));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape') close();});
+})();
+</script>
+</body>
+</html>

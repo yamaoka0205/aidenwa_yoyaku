@@ -4,7 +4,7 @@ import { useAuth } from '../auth'
 
 export function LoginPage() {
   const { session, loading, login } = useAuth()
-  const [email, setEmail] = useState('demo@sakura.local')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -67,15 +67,6 @@ export function LoginPage() {
         <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={submitting || loading}>
           {submitting ? '確認中…' : 'ログイン'}
         </button>
-
-        <details className="demo-hint">
-          <summary>デモ用アカウント（Cognito）</summary>
-          <p>
-            メール <code>demo@sakura.local</code>
-            <br />
-            パスワード <code>Demo-pass-2026!</code>
-          </p>
-        </details>
 
         <p className="login-links">
           <Link to="/apply">店舗を申し込む</Link>
