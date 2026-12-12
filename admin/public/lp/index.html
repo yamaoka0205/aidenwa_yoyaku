@@ -263,7 +263,6 @@
 </div>
 
 <div class="fb" id="fb">
-  <button class="fb__toggle" id="fbToggle" aria-label="閉じる"><span class="fb__label">無料で申し込む</span><span class="fb__ic fb__ic--minus"><svg viewBox="0 0 448 512" width="10" height="10" aria-hidden="true"><path fill="currentColor" d="M432 256c0 17.7-14.3 32-32 32L48 288c-17.7 0-32-14.3-32-32s14.3-32 32-32l352 0c17.7 0 32 14.3 32 32z"/></svg></span><span class="fb__ic fb__ic--plus"><svg viewBox="0 0 448 512" width="14" height="16" aria-hidden="true"><path fill="currentColor" d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192V432c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z"/></svg></span></button>
   <a class="fb__card" href="/apply"><span class="fb__imgbox"><img src="assets/img/product/float-card.png" alt=""></span>
     <span class="fb__panel"><span class="fb__txt"><span>電話の予約を</span><span><span class="hl">台帳</span>にそのまま</span></span>
     <span class="fb__btn"><img src="assets/img/product/cta-thumb.png" width="64" height="32" alt=""><span>無料で申し込む</span><img class="fb__dl" src="assets/img/s-48x48_webp_5355ddaa-d3be-4cb3-9ac0-9aa99138a0f8.webp" width="12" height="12" alt=""></span></span></a>
@@ -271,7 +270,6 @@
 <script>
 document.querySelectorAll('.tg__btn').forEach(btn=>btn.addEventListener('click',()=>{const t=btn.parentElement;const o=t.classList.toggle('open');btn.setAttribute('aria-expanded',o);
   document.querySelector('.faq').classList.toggle('is-open',!!document.querySelector('.tg.open'));}));
-(()=>{const fb=document.getElementById('fb');document.getElementById('fbToggle').onclick=()=>fb.classList.toggle('is-min');})();
 (()=>{
   const menu=document.getElementById('mobileMenu');
   const burger=document.querySelector('.burger');
