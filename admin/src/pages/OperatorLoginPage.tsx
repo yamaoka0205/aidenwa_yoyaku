@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../auth'
+import { PublicChrome } from '../components/PublicChrome'
 
 export function OperatorLoginPage() {
   const { session, loading, login } = useAuth()
-  const [email, setEmail] = useState('operator@sakura.local')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -37,54 +38,45 @@ export function OperatorLoginPage() {
   }
 
   return (
-    <div className="login-page">
-      <form className="login-card" onSubmit={onSubmit}>
-        <p className="login-eyebrow">運営者 · よやく台帳</p>
+    <PublicChrome>
+      <section className="pub-hero pub-hero--short">
+        <p className="pub-kicker">Operator</p>
         <h1>運営ログイン</h1>
-        <p className="login-lead">店舗申し込みの承認・却下を行います。</p>
-
-        {error ? <div className="alert alert-error">{error}</div> : null}
-
-        <div className="field">
-          <label htmlFor="op-email">メールアドレス</label>
-          <input
-            id="op-email"
-            type="email"
-            autoComplete="username"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="op-password">パスワード</label>
-          <input
-            id="op-password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </div>
-
-        <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={submitting || loading}>
-          {submitting ? '確認中…' : 'ログイン'}
-        </button>
-
-        <details className="demo-hint">
-          <summary>デモ用運営アカウント</summary>
-          <p>
-            メール <code>operator@sakura.local</code>
-            <br />
-            パスワード <code>Demo-pass-2026!</code>
+        <p>店舗申し込みの承認と却下を行います。</p>
+      </section>
+      <main className="pub-main pub-main--single">
+        <form className="pub-card" onSubmit={onSubmit}>
+          {error ? <div className="alert alert-error">{error}</div> : null}
+          <div className="field">
+            <label htmlFor="op-email">メールアドレス</label>
+            <input
+              id="op-email"
+              type="email"
+              autoComplete="username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="op-password">パスワード</label>
+            <input
+              id="op-password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+          <button type="submit" className="pub-submit" disabled={submitting || loading}>
+            {submitting ? '確認中…' : 'ログイン'}
+          </button>
+          <p className="pub-note">
+            <Link to="/">紹介ページ</Link>
           </p>
-        </details>
-
-        <p className="login-links">
-          <Link to="/">紹介ページ</Link>
-        </p>
-      </form>
-    </div>
+        </form>
+      </main>
+    </PublicChrome>
   )
 }

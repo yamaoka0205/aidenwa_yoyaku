@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Device mockup repro (Studio.Business hero)</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#e1e1e1;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:hidden}
+  /* ===== hero ===== */
+  .hero{
+    position:relative; display:flex; align-items:center;
+    height:900px; padding:146px 0 80px;
+    background:#222 url(hero-bg.webp) center/cover no-repeat;   /* 暗紺グラデは画像 */
+    border-radius:0 0 12px 12px; overflow:hidden; color:#f7f7f7;
+  }
+  .hero__copy{width:45.35%; flex:none; display:flex; flex-direction:column; align-items:center; gap:28px; text-align:center}
+  .hero__copy h1 img{width:486px; display:block}
+  .hero__copy ul{list-style:none; font-weight:700; line-height:2}
+  .hero__copy ul li::before{content:"✓"; display:inline-grid; place-items:center; width:18px;height:18px; margin-right:10px; border-radius:3px; background:#f7f7f7; color:#0766f4; font-size:12px}
+  .cta{display:inline-flex; align-items:center; justify-content:center; width:420px; height:64px; border-radius:999px; background:#f7f7f7; color:#0766f4; font-weight:700; text-decoration:none}
+
+  /* ===== device mockup (the part to reproduce) ===== */
+  .device{                       /* = Studio _c716 : wrapper */
+    position:relative; flex:none;
+    width:72.15%;                /* 1039px @1440 → 右にはみ出す */
+    align-self:flex-start; margin-top:-58px;  /* 実測 top=88px に合わせる */
+    display:flex; justify-content:center; align-items:center;
+  }
+  .device__frame{                /* = _c717 : MacBook PNG（画面は黒ベタ・非透過） */
+    display:block; width:100%; height:auto; aspect-ratio:2078/1465;
+  }
+  .device__screen-layer{         /* = _c718 : フレームと同寸の絶対配置レイヤー */
+    position:absolute; inset:0; z-index:1;
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+  }
+  .device__screen{               /* = sd-video-player _c719 : 画面の矩形 */
+    position:relative; width:86%; height:79.5%;
+    border-radius:10px 10px 0 0; overflow:hidden;
+  }
+  .device__screen video{         /* = sd-video _c720 > video */
+    display:block; width:100%; height:100%; object-fit:contain;
+  }
+  .device__toggle{               /* 左下の小さな一時停止ボタン（slot="pause"） */
+    position:absolute; left:13px; bottom:13px; width:12px; height:12px;
+    border:0; background:none; cursor:pointer; color:#333; font:700 10px/12px sans-serif;
+  }
+
+  /* ===== iPhone (mobile layout, Studio: <=768px) =====
+     順序: 見出し → ノートPC → 箇条書き → 本文 → CTA。
+     デバイスは % 指定のままなので 86%/79.5% の重ね位置は共通。変わるのは幅と配置だけ。 */
+  @media (max-width: 768px){
+    .hero{
+      flex-direction:column; align-items:stretch;
+      height:auto; padding:96px 0 49px;        /* 実測: ヒーロー板 393x933, padding 96/49 */
+      border-radius:0 0 8px 8px;
+    }
+    .hero__copy{display:contents}             /* 子をヒーロー直下に並べ直す */
+    .hero__copy h1{order:1; margin:0 auto}
+    .hero__copy h1 img{width:299px}           /* 実測 299x80 @ x47 */
+    .device{order:2;
+      width:calc((100% - 48px) * 0.95 + 32px); /* = 345px の列 x 95% + 32px → 359.8px @393 */
+      align-self:center; margin:20px 0 0;     /* 実測 top=195 */
+    }
+    .hero__copy ul{order:3; margin-top:40px; font-size:15px}
+    .hero__copy p{order:4; margin-top:24px; font-size:14px; text-align:center}
+    .device__toggle{left:auto; right:13px}     /* 実測: モバイルでは画面の右下 (329,401) 18x18 */
+    .cta{order:5; width:calc(100% - 48px); margin:40px auto 0; height:57px}
+  }
+</style>
+</head>
+<body>
+<section class="hero">
+  <div class="hero__copy">
+    <h1><img src="headline.svg" alt="Webサイトを、成果を生む基盤へ。"></h1>
+    <ul><li>ランディングページの修正に2週間かかる</li><li>文言を少し変えるだけでも費用が発生する</li></ul>
+    <p>「Webサイトを変えたいけど変えられない」というお悩みを、<br>Studioなら解決できます。</p>
+    <a class="cta" href="#">法人向け製品資料を受け取る</a>
+  </div>
+
+  <div class="device">
+    <img class="device__frame" src="frame.png" width="2078" height="1465" alt="">
+    <div class="device__screen-layer">
+      <div class="device__screen">
+        <video src="screen.mp4#t=0.01" autoplay muted loop playsinline preload="auto"></video>
+        <button class="device__toggle" aria-label="pause" onclick="const v=this.previousElementSibling;v.paused?v.play():v.pause();this.textContent=v.paused?'▶':'❚❚'">❚❚</button>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

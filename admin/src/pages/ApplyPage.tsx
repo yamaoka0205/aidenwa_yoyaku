@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { createApplication } from '../api'
+import { PublicChrome } from '../components/PublicChrome'
 
 export function ApplyPage() {
   const [storeName, setStoreName] = useState('')
   const [contactName, setContactName] = useState('')
   const [contactEmail, setContactEmail] = useState('')
   const [contactPhone, setContactPhone] = useState('')
+  const [address, setAddress] = useState('')
   const [note, setNote] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -17,12 +19,18 @@ export function ApplyPage() {
     setSubmitting(true)
     setError(null)
     try {
+      const nextAddress = address.trim()
+      if (!nextAddress) {
+        setError('店舗の住所を入力してください')
+        return
+      }
       const res = await createApplication({
         storeName: storeName.trim(),
         contactName: contactName.trim(),
         contactEmail: contactEmail.trim(),
         contactPhone: contactPhone.trim(),
         note: note.trim(),
+        address: nextAddress,
       })
       setDoneId(res.applicationId)
     } catch (err) {
@@ -40,43 +48,59 @@ export function ApplyPage() {
   }
 
   return (
-    <div className="mk-apply">
-      <header className="mk-header">
-        <div className="mk-header-inner">
-          <Link to="/" className="mk-logo">
-            よやく台帳
-          </Link>
-          <Link to="/login" className="mk-apply-login">
-            すでにアカウントをお持ちの方はログイン
-          </Link>
-        </div>
-      </header>
+    <PublicChrome>
+      <section className="pub-hero">
+        <p className="pub-kicker">Apply</p>
+        <h1>よやく台帳を無料で申し込む</h1>
+        <p>店舗名・担当者・メールと住所を送るだけで申し込めます。カード登録は不要です。</p>
+      </section>
 
-      <main className="mk-apply-main">
-        <div className="mk-apply-intro">
-          <p className="mk-badge">店舗申し込み</p>
-          <h1>よやく台帳を無料で申し込む</h1>
-          <p>
-            送信内容を運営者が確認し、問題なければアカウントを発行します。承認後、登録メールでログインできます。
-          </p>
-          <ul>
-            <li>基本利用料 3,000円／月（税別）</li>
-            <li>通話課金 50円／分（税別）</li>
-            <li>申し込み時のカード登録は不要</li>
+      <main className="pub-main">
+        <aside className="pub-side">
+          <ul className="pub-facts">
+            <li>
+              <span>基本料</span>
+              <b>3,000円／月（税別）</b>
+            </li>
+            <li>
+              <span>通話</span>
+              <b>50円／分（税別）</b>
+            </li>
+            <li>
+              <span>初期費用</span>
+              <b>0円</b>
+            </li>
+            <li>
+              <span>申し込み時のカード</span>
+              <b>不要</b>
+            </li>
           </ul>
-        </div>
+          <ol className="pub-steps">
+            <li>
+              <span>1</span>フォームを送る
+            </li>
+            <li>
+              <span>2</span>運営が確認して承認する
+            </li>
+            <li>
+              <span>3</span>メールでログインして使い始める
+            </li>
+          </ol>
+        </aside>
 
         {doneId ? (
-          <div className="mk-form-card" role="status">
+          <div className="pub-card" role="status">
             <h2>受け付けました</h2>
-            <p>承認後、メールアドレスでログインできます。</p>
-            <p className="mk-muted">受付番号: {doneId}</p>
-            <Link to="/" className="mk-btn mk-btn-primary" style={{ width: '100%' }}>
+            <p>承認後、登録したメールアドレスでログインできます。</p>
+            <p className="pub-id">
+              受付番号 <strong>{doneId}</strong>
+            </p>
+            <Link to="/" className="pub-submit">
               トップへ戻る
             </Link>
           </div>
         ) : (
-          <form className="mk-form-card" onSubmit={onSubmit}>
+          <form className="pub-card" onSubmit={onSubmit}>
             <h2>必要事項の入力</h2>
             {error ? <div className="alert alert-error">{error}</div> : null}
 
@@ -117,6 +141,18 @@ export function ApplyPage() {
                 type="tel"
                 value={contactPhone}
                 onChange={(e) => setContactPhone(e.target.value)}
+                autoComplete="tel"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="address">店舗の住所</label>
+              <input
+                id="address"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                required
+                placeholder="東京都千代田区丸の内1-1"
+                autoComplete="street-address"
               />
             </div>
             <div className="field">
@@ -130,15 +166,13 @@ export function ApplyPage() {
               />
             </div>
 
-            <button type="submit" className="mk-btn mk-btn-primary" style={{ width: '100%' }} disabled={submitting}>
-              {submitting ? '送信中…' : '申し込む'}
+            <button type="submit" className="pub-submit" disabled={submitting}>
+              {submitting ? '送信中…' : '無料で申し込む'}
             </button>
-            <p className="mk-form-note">
-              送信後、運営者の承認をお待ちください。料金は基本料3,000円／月＋通話50円／分（税別）です。
-            </p>
+            <p className="pub-note">送るだけでは、料金はかかりません。基本料 3,000円／月＋通話 50円／分（税別）。</p>
           </form>
         )}
       </main>
-    </div>
+    </PublicChrome>
   )
 }
