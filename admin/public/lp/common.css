@@ -443,3 +443,23 @@ a:hover .dl__a{translate:0 2px}
 
 /* feature large: Studio-like blue panel + flat UI */
 .feat__lg .feat__visual{margin-bottom:0}
+
+/* ===== 共通部品（全ページで同じカード・番号・ボタン） ===== */
+.flow li,.st-card,.start-steps li,.subcard,.feat__sm,.case__body{border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:none}
+.st-card::before{display:none}
+.feat__visual{border-radius:12px 12px 0 0}
+.feat__lg>div:not(.feat__visual){border-radius:0 0 12px 12px}
+.flow__n,.st-card__n,.start-steps__n{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;border-radius:999px;background:var(--blue);color:#fff;font-family:var(--fn);font-size:15px;font-weight:700;letter-spacing:.02em;line-height:1}
+.flow h3,.st-card h3,.start-steps h3,.subcard h3,.feat__sm h3,.case__body h3{font-size:18px;font-weight:700;line-height:1.4}
+.flow p,.st-card p:not(.st-card__chip),.start-steps p,.subcard p,.feat__sm p,.case__body p{font-size:14px;font-weight:400;line-height:1.75;color:#555}
+.st-card{gap:12px;padding:28px 24px}
+.st-card h3{margin:0}
+.flow,.stories--fit,.start-steps,.subgrid{margin-top:40px;gap:20px}
+.story__lead,.plan__lead,.subhero p{font-size:15px;font-weight:500;line-height:1.75}
+.story__lead,.plan__lead{color:#555}
+.btn-apply,.pl__cta--inline{display:inline-grid;place-items:center;min-width:280px;height:54px;padding:0 32px;border:1px solid var(--blue);border-radius:999px;background:var(--blue);color:#f7f7f7;font-family:var(--fn);font-size:15px;font-weight:600;letter-spacing:.02em;transition:background .3s,color .3s}
+.btn-apply:hover,.pl__cta--inline:hover{background:#fff;color:var(--blue)}
+.cta-band .btn-apply:hover{background:#f7f7f7}
+.faq__more{margin-top:24px;text-align:center}
+.faq__more .link-arrow{margin-top:0}
+.ftr__site{gap:8px}
