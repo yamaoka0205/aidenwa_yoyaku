@@ -509,3 +509,61 @@ a:hover .dl__a{translate:0 2px}
   .plans--simple{grid-template-columns:1fr;gap:16px}
   .plans--simple .pl:first-child,.plans--simple .pl:last-child{border-radius:12px;border:1px solid var(--line)}
 }
+
+/* ===== FAQ（1枚パネル） ===== */
+.faq-sec{height:auto}
+.faq-sec__lead{margin-top:16px;text-align:center;font-size:15px;font-weight:500;line-height:1.75;color:#555}
+.faq-list{width:min(880px,100%);margin:40px auto 0;display:flex;flex-direction:column;gap:12px}
+.faq-list .tg{background:#fff;border:1px solid var(--line);border-radius:12px;padding:0;transition:border-color .3s,box-shadow .3s}
+.faq-list .tg:hover{border-color:#cfd8e6}
+.faq-list .tg.open{border-color:rgba(7,102,244,.35);box-shadow:0 8px 24px rgba(7,102,244,.06)}
+.faq-list .tg__btn{padding:20px 24px;gap:14px;font-size:17px;line-height:1.5}
+.faq-list .q{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:999px;background:#eef4ff;color:var(--blue);font-family:var(--fn);font-size:14px;font-weight:700}
+.faq-list .tg__inner{padding:0 24px 0 68px;font-size:15px;font-weight:400;line-height:1.8;color:#444}
+.faq-list .tg.open .tg__inner{padding-bottom:22px}
+.faq-sec .faq__more{margin-top:32px}
+.faq-sec--page{padding-top:24px}
+.faq-cat{width:min(1120px,100%);margin:0 auto;display:grid;grid-template-columns:300px minmax(0,1fr);gap:48px;padding:48px 0;border-top:1px solid var(--line)}
+.faq-cat:first-child{border-top:0}
+.faq-cat__h{position:sticky;top:96px;align-self:start}
+.faq-cat__h h2{margin-top:14px;font-size:28px;font-weight:700;line-height:1.35}
+.faq-cat .faq-list{margin:0;width:100%}
+
+/* ===== 申し込み帯 ===== */
+.cta-band{position:relative;overflow:hidden;isolation:isolate;padding:64px;color:#fff;background:linear-gradient(120deg,#0766f4 0%,#0a52d6 55%,#0b3591 100%)}
+.cta-band::before,.cta-band::after{content:"";position:absolute;z-index:-1;border-radius:50%;border:1px solid rgba(255,255,255,.18);pointer-events:none}
+.cta-band::before{width:520px;height:520px;right:-140px;top:-220px}
+.cta-band::after{width:340px;height:340px;right:-50px;top:-130px;background:rgba(255,255,255,.05)}
+.cta-band__kicker{display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);font-size:13px;font-weight:600;letter-spacing:.02em}
+.cta-band h2{margin-top:16px;font-size:32px;line-height:1.35}
+.cta-band__acts{display:flex;align-items:center;gap:28px;flex:none}
+.btn-apply--w{background:#fff;border-color:#fff;color:var(--blue)}
+.cta-band .btn-apply--w:hover{background:transparent;color:#fff}
+.cta-band__sub{display:inline-flex;align-items:center;gap:8px;color:#fff;font-family:var(--fn);font-size:15px;font-weight:600;border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:2px;transition:opacity .3s}
+.cta-band__sub:hover{opacity:.75}
+
+/* ===== フッター ===== */
+.ftr2{margin-top:4px;padding:64px 64px 32px}
+.ftr2__main{display:flex;justify-content:space-between;gap:48px;padding-bottom:48px}
+.ftr2__logo{font-size:28px;font-weight:700;letter-spacing:var(--ls-tight);font-feature-settings:"palt";color:#222;line-height:1}
+.ftr2__tag{margin-top:16px;font-size:14px;line-height:1.8;color:#666}
+.ftr2__cols{display:flex;gap:96px}
+.ftr2__h{font-family:var(--fn);font-size:12px;font-weight:700;letter-spacing:.08em;color:#999}
+.ftr2__cols ul{margin-top:16px;display:flex;flex-direction:column;gap:12px;list-style:none;padding:0}
+.ftr2__cols a{font-size:14px;font-weight:500;color:#222;transition:color .2s}
+.ftr2__cols a:hover{color:var(--blue)}
+.ftr2__bar{display:flex;justify-content:space-between;gap:16px;padding-top:24px;border-top:1px solid var(--line);font-size:12px;color:#888}
+
+@media (max-width:1100px){
+  .cta-band{flex-direction:row;align-items:center;padding:56px 40px}
+  .ftr2{padding:56px 40px 28px}
+  .faq-cat{grid-template-columns:220px minmax(0,1fr);gap:32px}
+}
+@media (max-width:760px){
+  .cta-band{flex-direction:column;align-items:flex-start;gap:28px}
+  .faq-cat{grid-template-columns:1fr;gap:20px;padding:36px 0}
+  .faq-cat__h{position:static}
+  .ftr2__main{flex-direction:column;gap:36px}
+  .ftr2__cols{gap:64px}
+}
+.faq-cat:last-child{padding-bottom:8px}

@@ -174,4 +174,22 @@ main{gap:4px;padding-bottom:24px}
 .ftr__btns .cta-blue{flex:none;height:56px}
 .cta-blue .chip3{flex:none}
 .faq__list{padding:16px 16px 32px!important}
+.cta-band{padding:44px 24px!important;gap:24px}
+.cta-band h2{font-size:24px}
+.cta-band__kicker{font-size:12px}
+.cta-band__acts{flex-direction:column;align-items:stretch;width:100%;gap:16px}
+.cta-band__sub{align-self:center}
+.cta-band::before{width:360px;height:360px;right:-160px;top:-180px}
+.cta-band::after{width:220px;height:220px;right:-80px;top:-100px}
+.faq-list{margin-top:28px;gap:10px}
+.faq-list .tg__btn{padding:16px;gap:12px;font-size:15px}
+.faq-list .q{width:26px;height:26px;font-size:12px}
+.faq-list .tg__inner{padding:0 16px 0 54px;font-size:14px}
+.faq-list .tg.open .tg__inner{padding-bottom:18px}
+.faq-sec__lead{font-size:14px;padding:0 4px}
+.faq-cat__h h2{font-size:22px;margin-top:10px}
+.ftr2{padding:48px 24px 24px}
+.ftr2__logo{font-size:24px}
+.ftr2__cols{gap:48px}
+.ftr2__bar{flex-direction:column;gap:6px}
 }
