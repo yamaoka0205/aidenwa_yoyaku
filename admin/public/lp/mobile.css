@@ -87,13 +87,10 @@ main{gap:4px;padding-bottom:24px}
 .issues h3{margin-top:16px;font-size:15px;line-height:1.45;padding:0 8px}
 .sol-head{margin-top:64px;padding:0 24px}
 /* 点線リング(SVG r=550.418)にアイコン中心を一致させる */
-.sol-circle{--sol-ring:397px;--sol-orbit:128px;width:360px;height:380px;margin:24px auto 56px;min-height:0;overflow:visible}
-.sol-marquee{left:-520px;top:100px;width:1444px}
-.sol-glass,.sol-rings{left:calc(50% - var(--sol-ring) / 2);top:calc(50% - var(--sol-ring) / 2);width:var(--sol-ring);height:var(--sol-ring)}
+.sol-circle{--sol-orbit:min(128px,calc(50vw - 60px));--sol-icon:56px;--sol-ring:calc(var(--sol-orbit) * 6.49);width:100%;height:calc(var(--sol-orbit) * 2 + 124px);margin:24px auto 56px;min-height:0;overflow:visible}
+.sol-marquee{left:calc(50% - 722px);top:calc(50% - 90px);width:1444px}
 .sol-hub__brand{font-size:22px}
 .sol-hub__sub{font-size:12px;margin-top:6px}
-.sol-orbit li{width:56px;height:56px;margin:-28px 0 0 -28px;transform:rotate(calc(var(--i)*45deg)) translateY(calc(var(--sol-orbit) * -1)) rotate(calc(var(--i)*-45deg))}
-.sol-orbit img{width:56px;height:56px}
 .sol-orbit span{top:calc(100% + 6px);font-size:11px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;line-height:1.2}
 .sol-copy{margin-top:12px;padding:0 24px 8px;gap:0}
 .sol-copy__row{gap:10px;flex-wrap:wrap;justify-content:center}
