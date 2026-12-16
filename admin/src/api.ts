@@ -135,6 +135,9 @@ export type ApplicationItem = {
   contactEmail: string
   contactPhone?: string
   note?: string
+  address?: string
+  latitude?: string
+  longitude?: string
   createdAt?: string
   reviewedAt?: string
   tenantId?: string
@@ -147,6 +150,9 @@ export function createApplication(input: {
   contactEmail: string
   contactPhone?: string
   note?: string
+  address?: string
+  latitude?: string
+  longitude?: string
 }) {
   return post<{ status: string; applicationId: string; message?: string }>(
     '/applications/create',

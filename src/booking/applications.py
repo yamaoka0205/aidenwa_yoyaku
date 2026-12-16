@@ -24,6 +24,20 @@ def _new_tenant_id() -> str:
     return f"t_{secrets.token_hex(4)}"
 
 
+def _coord(value: str, *, kind: str) -> str:
+    raw = (value or "").strip()
+    if not raw:
+        return ""
+    try:
+        number = float(raw)
+    except ValueError:
+        return ""
+    limit = 90 if kind == "lat" else 180
+    if not (-limit <= number <= limit):
+        return ""
+    return f"{number:.6f}"
+
+
 def create_application(
     store: BookingStore,
     *,
@@ -32,12 +46,21 @@ def create_application(
     contact_email: str,
     contact_phone: str = "",
     note: str = "",
+    address: str = "",
+    latitude: str = "",
+    longitude: str = "",
 ) -> dict[str, Any]:
     store_name = (store_name or "").strip()
     contact_name = (contact_name or "").strip()
     contact_email = (contact_email or "").strip().lower()
     contact_phone = (contact_phone or "").strip()
     note = (note or "").strip()
+    address = (address or "").strip()
+    latitude = _coord(latitude, kind="lat")
+    longitude = _coord(longitude, kind="lng")
+    if bool(latitude) != bool(longitude):
+        latitude = ""
+        longitude = ""
 
     missing = [
         n
@@ -66,6 +89,9 @@ def create_application(
         "contactEmail": contact_email,
         "contactPhone": contact_phone,
         "note": note,
+        "address": address,
+        "latitude": latitude,
+        "longitude": longitude,
         "createdAt": now,
         "updatedAt": now,
         # Keep GSI2 attrs ready even if index is not enabled yet.
@@ -89,6 +115,9 @@ def _public_application(item: dict) -> dict[str, Any]:
         "contactEmail": item.get("contactEmail"),
         "contactPhone": item.get("contactPhone") or "",
         "note": item.get("note") or "",
+        "address": item.get("address") or "",
+        "latitude": item.get("latitude") or "",
+        "longitude": item.get("longitude") or "",
         "createdAt": item.get("createdAt"),
         "reviewedAt": item.get("reviewedAt"),
         "reviewedByUserId": item.get("reviewedByUserId"),
@@ -132,9 +161,17 @@ def get_application(store: BookingStore, application_id: str) -> dict | None:
     ).get("Item")
 
 
-def _seed_tenant_basics(store: BookingStore, *, tenant_id: str, store_name: str, now: str) -> None:
-    store.put_item(
-        {
+def _seed_tenant_basics(
+    store: BookingStore,
+    *,
+    tenant_id: str,
+    store_name: str,
+    now: str,
+    address: str = "",
+    latitude: str = "",
+    longitude: str = "",
+) -> None:
+    profile: dict[str, Any] = {
             "PK": f"TENANT#{tenant_id}",
             "SK": "PROFILE",
             "entityType": "TENANT_PROFILE",
@@ -146,8 +183,13 @@ def _seed_tenant_basics(store: BookingStore, *, tenant_id: str, store_name: str,
             "timezone": "Asia/Tokyo",
             "createdAt": now,
             "updatedAt": now,
-        }
-    )
+    }
+    if address:
+        profile["address"] = address
+    if latitude and longitude:
+        profile["latitude"] = latitude
+        profile["longitude"] = longitude
+    store.put_item(profile)
     for dow in DOW_KEYS:
         closed = dow == "sun"
         store.put_item(
@@ -229,7 +271,15 @@ def review_application(
 
     tenant_id = _new_tenant_id()
     store_name = str(item.get("storeName") or "新しい店舗")
-    _seed_tenant_basics(store, tenant_id=tenant_id, store_name=store_name, now=now)
+    _seed_tenant_basics(
+        store,
+        tenant_id=tenant_id,
+        store_name=store_name,
+        now=now,
+        address=str(item.get("address") or ""),
+        latitude=str(item.get("latitude") or ""),
+        longitude=str(item.get("longitude") or ""),
+    )
 
     user_id = (provision_user or {}).get("userId")
     temp_password = (provision_user or {}).get("temporaryPassword")

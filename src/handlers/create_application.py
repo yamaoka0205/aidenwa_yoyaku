@@ -25,6 +25,9 @@ def handler(event: dict[str, Any] | None = None, context: Any = None) -> dict[st
             contact_email=str(data.get("contactEmail") or ""),
             contact_phone=str(data.get("contactPhone") or ""),
             note=str(data.get("note") or ""),
+            address=str(data.get("address") or ""),
+            latitude=str(data.get("latitude") or ""),
+            longitude=str(data.get("longitude") or ""),
         )
         http = 200 if result.get("status") == "ok" else 400
         return response(http, result)

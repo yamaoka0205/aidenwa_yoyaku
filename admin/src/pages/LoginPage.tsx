@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../auth'
+import { PublicChrome } from '../components/PublicChrome'
 
 export function LoginPage() {
   const { session, loading, login } = useAuth()
@@ -33,47 +34,47 @@ export function LoginPage() {
   }
 
   return (
-    <div className="login-page">
-      <form className="login-card" onSubmit={onSubmit}>
-        <p className="login-eyebrow">店舗向け予約台帳</p>
-        <h1>ログイン</h1>
-        <p className="login-lead">店の予約と設定を見るには、ログインしてください。</p>
-
-        {error ? <div className="alert alert-error">{error}</div> : null}
-
-        <div className="field">
-          <label htmlFor="email">メールアドレス</label>
-          <input
-            id="email"
-            type="email"
-            autoComplete="username"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="password">パスワード</label>
-          <input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </div>
-
-        <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={submitting || loading}>
-          {submitting ? '確認中…' : 'ログイン'}
-        </button>
-
-        <p className="login-links">
-          <Link to="/apply">店舗を申し込む</Link>
-          {' · '}
-          <Link to="/">紹介ページ</Link>
-        </p>
-      </form>
-    </div>
+    <PublicChrome>
+      <section className="pub-hero pub-hero--short">
+        <p className="pub-kicker">Login</p>
+        <h1>店舗ログイン</h1>
+        <p>予約台帳とお店の設定を見るには、ログインしてください。</p>
+      </section>
+      <main className="pub-main pub-main--single">
+        <form className="pub-card" onSubmit={onSubmit}>
+          {error ? <div className="alert alert-error">{error}</div> : null}
+          <div className="field">
+            <label htmlFor="email">メールアドレス</label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="password">パスワード</label>
+            <input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+          <button type="submit" className="pub-submit" disabled={submitting || loading}>
+            {submitting ? '確認中…' : 'ログイン'}
+          </button>
+          <p className="pub-note">
+            <Link to="/apply">店舗を申し込む</Link>
+            {' · '}
+            <Link to="/">紹介ページ</Link>
+          </p>
+        </form>
+      </main>
+    </PublicChrome>
   )
 }

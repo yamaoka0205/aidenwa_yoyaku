@@ -49,11 +49,18 @@ def test_create_and_list_application():
         contact_email="yama@example.com",
         contact_phone="0311112222",
         note="席8卓",
+        address="東京都千代田区丸の内1-1",
+        latitude="35.681236",
+        longitude="139.767125",
     )
     assert created["status"] == "ok"
     listed = apps.list_applications(store, status="pending")
     assert listed["count"] == 1
-    assert listed["applications"][0]["storeName"] == "テスト食堂"
+    row = listed["applications"][0]
+    assert row["storeName"] == "テスト食堂"
+    assert row["address"] == "東京都千代田区丸の内1-1"
+    assert row["latitude"] == "35.681236"
+    assert row["longitude"] == "139.767125"
 
 
 def test_review_approve_seeds_tenant():
@@ -79,6 +86,30 @@ def test_review_approve_seeds_tenant():
     keys = set(store.table.items.keys())
     assert any(k[1] == "PROFILE" for k in keys)
     assert ("USER#user-new", f"MEMBERSHIP#{result['tenantId']}") in keys
+
+
+def test_approve_copies_address_onto_profile():
+    store = FakeStore()
+    created = apps.create_application(
+        store,
+        store_name="地図食堂",
+        contact_name="高橋",
+        contact_email="taka@example.com",
+        address="大阪府大阪市北区梅田1-1",
+        latitude="34.702485",
+        longitude="135.495951",
+    )
+    result = apps.review_application(
+        store,
+        application_id=created["applicationId"],
+        decision="approve",
+        reviewer_user_id="op-1",
+        provision_user={"userId": "user-map", "temporaryPassword": "Tmp-Abc12345!"},
+    )
+    profile = store.table.items[(f"TENANT#{result['tenantId']}", "PROFILE")]
+    assert profile["address"] == "大阪府大阪市北区梅田1-1"
+    assert profile["latitude"] == "34.702485"
+    assert profile["longitude"] == "135.495951"
 
 
 def test_review_reject():
