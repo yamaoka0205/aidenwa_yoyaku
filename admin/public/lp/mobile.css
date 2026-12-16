@@ -63,6 +63,7 @@ main{gap:4px;padding-bottom:24px}
 .stats{height:auto!important;padding:48px 24px 56px}
 .stats__h{margin-top:24px;flex-wrap:wrap;font-size:inherit}
 .stats__h .s{font-size:15px;line-height:1.4}
+.stats__h .s:first-child{flex-basis:100%;text-align:center;margin-bottom:6px}
 .stats__h .b{font-size:24px;line-height:1}
 .flow{margin:24px 0 0;grid-template-columns:1fr;gap:12px}
 .flow li,.subcard{padding:22px 20px;border:1px solid var(--line);border-radius:12px}
@@ -127,7 +128,7 @@ main{gap:4px;padding-bottom:24px}
 .plan__lead{margin-top:12px;font-size:14px;line-height:1.7;padding:0 4px}
 .price-sum{margin-top:24px;padding:20px 16px;border-radius:10px}
 .price-sum__eq{flex-direction:column;align-items:stretch;gap:0}
-.price-sum__part{padding:14px 8px}
+.price-sum__part{flex:none;padding:14px 8px}
 .price-sum__op{width:100%;height:28px;font-size:18px}
 .price-sum__v{font-size:26px}
 .price-ex ul{grid-template-columns:1fr;gap:8px}
@@ -166,4 +167,11 @@ main{gap:4px;padding-bottom:24px}
 .hero__badge-card .v{font-size:13px;line-height:1.55}
 .head h2{font-size:28px;line-height:1.3}
 .lbl{font-size:13px;height:14px;gap:7px}
+.subhero__inner{padding:0 24px 40px}
+.subhero h1{font-size:30px}
+.btn-outline--ftr{justify-content:space-between;padding:0 12px 0 24px}
+.cta-blue__label{font-size:14px;white-space:nowrap}
+.ftr__btns .cta-blue{flex:none;height:56px}
+.cta-blue .chip3{flex:none}
+.faq__list{padding:16px 16px 32px!important}
 }

@@ -421,9 +421,6 @@ a:hover .dl__a{translate:0 2px}
   .hero{height:auto;padding-bottom:48px}
   .hero__copy{position:relative;left:auto;top:auto;margin:120px auto 40px;width:min(486px,90%)}
   .device{position:relative;left:auto;top:auto;width:min(900px,92%);margin:0 auto}
-  .plans--simple{grid-template-columns:1fr}
-  .plans--simple .pl:first-child,.plans--simple .pl:last-child{border-radius:10px;border:1px solid var(--line)}
-  .subgrid,.stories--fit,.start-steps{grid-template-columns:1fr}
   .sol-circle{--sol-orbit:min(220px,calc(50vw - 72px));--sol-icon:76px;--sol-ring:calc(var(--sol-orbit) * 6.49);width:100%;height:calc(var(--sol-orbit) * 2 + 170px);min-height:0}
   .sol-hub__brand{font-size:28px}
     .mac-angle{position:relative;left:auto!important;right:auto!important;top:auto!important;width:min(640px,92%);margin:0 auto 24px}
@@ -435,7 +432,7 @@ a:hover .dl__a{translate:0 2px}
 }
 
 /* product screen inside MacBook */
-.device__shot{width:100%;height:100%;object-fit:cover;display:block}
+.device__shot{width:100%;height:100%;object-fit:cover;object-position:left top;display:block}
 .feat__lg>img{object-fit:cover;background:#fff}
 .issues__ic{border-radius:50%;background-color:#0c0c0c;background-size:contain;background-position:center;background-repeat:no-repeat;overflow:hidden}
 
@@ -482,4 +479,33 @@ a:hover .dl__a{translate:0 2px}
 }
 @media (max-width:760px){
   .feat{grid-template-columns:1fr}
+}
+
+/* タブレット（PC用の固定高さ・固定幅を解除） */
+.subhero + .plan .price-sum{margin-top:0}
+@media (max-width:1100px){
+  .pad{padding:64px 40px}
+  .dark{height:auto;padding-bottom:96px}
+  .stories--fit,.start-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .subgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .price-sum{padding:24px}
+  .price-sum__part{flex-basis:120px;min-width:0}
+  .faq__head{padding:48px 40px 16px}
+  .faq__list{padding:24px 40px 48px}
+  .subhero__inner{padding:0 40px 56px}
+  .ftr{padding:56px 40px 40px;gap:48px}
+  .ftr__top{flex-direction:column;align-items:stretch;gap:24px}
+  .ftr__site span{white-space:nowrap}
+  .ftr__btns{width:100%}
+  .btn-outline--ftr{flex:none;white-space:nowrap}
+  .cta-blue{flex:1;width:auto;min-width:0}
+  .cta-blue__label{white-space:nowrap}
+  .ftr__bottom{flex-direction:column;gap:32px}
+  .ftr__nav{flex-direction:row;flex-wrap:wrap;gap:8px 24px;margin:0}
+  .ftr__right,.ftr__mark{width:100%}
+}
+@media (max-width:760px){
+  .stories--fit,.start-steps,.subgrid{grid-template-columns:1fr}
+  .plans--simple{grid-template-columns:1fr;gap:16px}
+  .plans--simple .pl:first-child,.plans--simple .pl:last-child{border-radius:12px;border:1px solid var(--line)}
 }
