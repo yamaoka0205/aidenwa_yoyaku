@@ -44,7 +44,7 @@ a:hover .dl__a{translate:0 2px}
 .co i{width:6px;height:6px;border-radius:50%;flex:none}
 
 /* ===== header ===== */
-.hdr{position:absolute;z-index:20;top:0;left:0;width:100%;height:71px;display:flex;justify-content:space-between;align-items:center;padding:0 16px 0 24px;background:rgba(247,247,247,.03);border-bottom:1px solid rgba(247,247,247,.1)}
+.hdr{position:sticky;z-index:20;top:0;left:0;width:100%;height:71px;display:flex;justify-content:space-between;align-items:center;padding:0 16px 0 24px;background:transparent;border-bottom:1px solid transparent;transition:background .25s,border-color .25s}
 .hdr__brand{display:flex;align-items:center;gap:16px;margin-top:-1px}
 .hdr__logo{font-size:18px;font-weight:700;letter-spacing:var(--ls-tight);font-feature-settings:"palt";color:#f7f7f7;line-height:1}
 .hdr__sep{margin-left:-1px;margin-right:0}
@@ -58,7 +58,7 @@ a:hover .dl__a{translate:0 2px}
 .burger,.menu{display:none}
 
 /* ===== hero ===== */
-.hero{position:relative;height:904px;margin-top:-4px;border-radius:0 0 12px 12px;overflow:hidden;color:#f7f7f7;background:#222 url(assets/img/s-2880x1800_v-frms_webp_8a28aed5-b282-4b36-b5e4-ce0a643d1eac_regular.webp) center/cover no-repeat}
+.hero{position:relative;height:904px;margin-top:-71px;padding-top:71px;box-sizing:border-box;border-radius:0 0 12px 12px;overflow:hidden;color:#f7f7f7;background:#222 url(assets/img/s-2880x1800_v-frms_webp_8a28aed5-b282-4b36-b5e4-ce0a643d1eac_regular.webp) center/cover no-repeat}
 .hero__copy{position:absolute;left:84px;top:194px;width:486px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .hero__copy h1 img{width:486px;height:130px}
 .hero__title{font-size:48px;font-weight:700;line-height:1.2}
@@ -371,7 +371,7 @@ a:hover .dl__a{translate:0 2px}
 .subcard p{margin-top:10px;font-size:14px;line-height:1.75;color:#555}
 .cta-band{margin:4px 0 0;padding:56px 64px;border-radius:12px;background:#222;color:#f7f7f7;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .cta-band h2{font-size:28px;font-weight:700;line-height:1.35}
-.hdr.is-solid{position:sticky;top:0;background:rgba(34,34,34,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(247,247,247,.1)}
+.hdr.is-solid{background:rgba(34,34,34,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(247,247,247,.1)}
 .faq__list .tg{border-bottom:1px solid var(--line)}
 
 
@@ -567,3 +567,8 @@ a:hover .dl__a{translate:0 2px}
   .ftr2__cols{gap:64px}
 }
 .faq-cat:last-child{padding-bottom:8px}
+
+/* 1ページLP：固定ヘッダー分のアンカー余白 */
+#issue,#feature,#plan,#faq,#story,#support,#contact,#case{scroll-margin-top:88px}
+html{scroll-behavior:smooth}
+

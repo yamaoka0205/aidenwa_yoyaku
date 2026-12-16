@@ -1813,6 +1813,7 @@ button {
   font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
 }
 
+/* LP スクロール後と同じ濃いナビ（ヒーローのない公開ページ用） */
 .pub-hdr {
   position: sticky;
   top: 0;
@@ -1823,7 +1824,7 @@ button {
   gap: 16px;
   height: 64px;
   padding: 0 20px 0 24px;
-  background: rgba(34, 34, 34, 0.94);
+  background: rgba(34, 34, 34, 0.92);
   border-bottom: 1px solid rgba(247, 247, 247, 0.1);
   backdrop-filter: blur(8px);
 }
