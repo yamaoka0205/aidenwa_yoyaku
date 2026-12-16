@@ -110,12 +110,12 @@ main{gap:4px;padding-bottom:24px}
 .feature{height:auto!important;padding:64px 24px 48px!important}
 .feat{margin-top:24px;display:flex;flex-direction:column;gap:12px;grid-template-columns:none}
 .feat__lg{grid-column:auto;width:100%;margin-bottom:0}
-.feat__visual{height:194px;padding:16px 16px 0}
+.feat__visual{height:194px;aspect-ratio:auto;padding:16px 16px 0}
 .feat__lg>div:not(.feat__visual){height:auto;min-height:140px;padding:20px 20px 24px}
 .feat__lg h3{font-size:20px;line-height:1.3}
 .feat__lg p{margin-top:10px;font-size:14px;line-height:1.7}
 .feat__sm{height:auto;min-height:0;display:flex;gap:16px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:22px 20px;background:#fff}
-.feat__sm>img{width:24px;height:24px;flex:none}
+.feat__sm>img{width:40px;height:40px;flex:none}
 .feat__sm>div{margin-top:0;flex:1}
 .feat__sm h3{font-size:18px}
 .feat__sm p{font-size:14px;line-height:1.7}

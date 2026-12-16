@@ -462,3 +462,24 @@ a:hover .dl__a{translate:0 2px}
 .faq__more .link-arrow{margin-top:0}
 .ftr__site{gap:8px}
 .nw{display:inline-block}
+
+/* 主な機能：大2枚＋小3列×2段 */
+.feature{height:auto;padding-bottom:72px}
+.feat{width:min(1312px,100%);margin:56px auto 0;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px}
+.feat__lg{grid-column:span 3}
+.feat__lg>div:not(.feat__visual){flex:1;height:auto;padding:28px 32px 32px}
+.feat__visual img{object-position:left top}
+.feat__sm{grid-column:span 2;height:auto;display:flex;gap:20px;align-items:flex-start;padding:28px}
+.feat__sm>img{width:48px;height:48px;flex:none}
+.feat__sm>div{margin-top:0}
+.feat__sm h3{margin-top:4px}
+.feat__sm p{margin-top:8px}
+.feature .link-arrow{margin-top:0}
+@media (max-width:1100px){
+  .feat{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .feat__lg,.feat__sm{grid-column:span 1}
+  .feat__visual{height:auto;aspect-ratio:16/10}
+}
+@media (max-width:760px){
+  .feat{grid-template-columns:1fr}
+}
