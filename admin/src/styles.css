@@ -2029,28 +2029,6 @@ button {
   min-height: 96px;
 }
 
-.pub-loc {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.pub-loc button {
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--pub-line);
-  background: #f7f7f7;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.pub-loc button:hover {
-  background: #fff;
-}
-
-.pub-map-note,
 .pub-note {
   margin: 8px 0 0;
   font-size: 12px;
@@ -2107,93 +2085,6 @@ button {
   font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 18px;
   letter-spacing: 0.04em;
-}
-
-.pinmap {
-  position: relative;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--pub-line);
-  background: #d7dde3;
-}
-
-.pinmap__stage {
-  position: relative;
-  height: 280px;
-  overflow: hidden;
-  cursor: crosshair;
-  touch-action: none;
-}
-
-.pinmap__tile {
-  position: absolute;
-  width: 256px;
-  height: 256px;
-  user-select: none;
-  pointer-events: none;
-}
-
-.pinmap__pin {
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #0766f4;
-  border: 3px solid #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-  transform: translate(-50%, calc(-100% - 8px));
-  pointer-events: none;
-}
-
-.pinmap__pin::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  width: 2px;
-  height: 10px;
-  background: #0766f4;
-  transform: translateX(-50%);
-}
-
-.pinmap__hint {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgba(34, 34, 34, 0.82);
-  color: #f7f7f7;
-  font-size: 12px;
-  font-weight: 600;
-  pointer-events: none;
-}
-
-.pinmap__zoom {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: grid;
-  gap: 4px;
-}
-
-.pinmap__zoom button {
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
-  font-size: 18px;
-  line-height: 1;
-}
-
-.pinmap__attr {
-  margin: 0;
-  padding: 4px 8px;
-  background: rgba(255, 255, 255, 0.92);
-  font-size: 10px;
-  color: #555;
 }
 
 @media (max-width: 860px) {

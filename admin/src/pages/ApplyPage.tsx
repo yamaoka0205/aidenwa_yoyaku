@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { createApplication } from '../api'
 import { PublicChrome } from '../components/PublicChrome'
-import { PinMap, geocodeAddress, reverseGeocode, type LatLng } from '../components/PinMap'
 
 export function ApplyPage() {
   const [storeName, setStoreName] = useState('')
@@ -10,88 +9,20 @@ export function ApplyPage() {
   const [contactEmail, setContactEmail] = useState('')
   const [contactPhone, setContactPhone] = useState('')
   const [address, setAddress] = useState('')
-  const [pin, setPin] = useState<LatLng | null>(null)
-  const [focusKey, setFocusKey] = useState('')
   const [note, setNote] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [locating, setLocating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [doneId, setDoneId] = useState<string | null>(null)
-
-  async function placeFromAddress() {
-    const query = address.trim()
-    if (!query) {
-      setError('先に住所を入力してください')
-      return
-    }
-    setLocating(true)
-    setError(null)
-    try {
-      const hit = await geocodeAddress(query)
-      if (!hit) {
-        setError('住所から位置を特定できませんでした。地図を動かしてピンを刺してください')
-        return
-      }
-      setPin(hit)
-      setFocusKey(`${hit.lat.toFixed(5)},${hit.lng.toFixed(5)}`)
-    } catch {
-      setError('地図の検索に失敗しました。地図を動かしてピンを刺してください')
-    } finally {
-      setLocating(false)
-    }
-  }
-
-  function placeFromHere() {
-    if (!navigator.geolocation) {
-      setError('このブラウザでは現在地を取れません')
-      return
-    }
-    setLocating(true)
-    setError(null)
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const here = { lat: pos.coords.latitude, lng: pos.coords.longitude }
-        setPin(here)
-        setFocusKey(`${here.lat.toFixed(5)},${here.lng.toFixed(5)}`)
-        setLocating(false)
-      },
-      () => {
-        setError('現在地を取得できませんでした。住所を入力するか、地図でピンを刺してください')
-        setLocating(false)
-      },
-      { enableHighAccuracy: true, timeout: 8000 },
-    )
-  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     setSubmitting(true)
     setError(null)
     try {
-      let nextAddress = address.trim()
-      let nextPin = pin
-      if (!nextAddress && !nextPin) {
-        setError('住所を書くか、地図でピンを刺してください')
+      const nextAddress = address.trim()
+      if (!nextAddress) {
+        setError('店舗の住所を入力してください')
         return
-      }
-      if (nextAddress && !nextPin) {
-        try {
-          nextPin = await geocodeAddress(nextAddress)
-          if (nextPin) {
-            setPin(nextPin)
-            setFocusKey(`${nextPin.lat.toFixed(5)},${nextPin.lng.toFixed(5)}`)
-          }
-        } catch {
-          nextPin = null
-        }
-      }
-      if (!nextAddress && nextPin) {
-        try {
-          nextAddress = (await reverseGeocode(nextPin)) || ''
-          if (nextAddress) setAddress(nextAddress)
-        } catch {
-          nextAddress = ''
-        }
       }
       const res = await createApplication({
         storeName: storeName.trim(),
@@ -100,8 +31,6 @@ export function ApplyPage() {
         contactPhone: contactPhone.trim(),
         note: note.trim(),
         address: nextAddress,
-        latitude: nextPin ? nextPin.lat.toFixed(6) : '',
-        longitude: nextPin ? nextPin.lng.toFixed(6) : '',
       })
       setDoneId(res.applicationId)
     } catch (err) {
@@ -123,7 +52,7 @@ export function ApplyPage() {
       <section className="pub-hero">
         <p className="pub-kicker">Apply</p>
         <h1>よやく台帳を無料で申し込む</h1>
-        <p>店舗の場所は、住所を書くか、地図でピンを刺すかのどちらかで指定できます。</p>
+        <p>店舗名・担当者・メールと住所を送るだけで申し込めます。カード登録は不要です。</p>
       </section>
 
       <main className="pub-main">
@@ -221,26 +150,10 @@ export function ApplyPage() {
                 id="address"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
+                required
                 placeholder="東京都千代田区丸の内1-1"
                 autoComplete="street-address"
               />
-              <div className="pub-loc">
-                <button type="button" onClick={() => void placeFromAddress()} disabled={locating}>
-                  {locating ? '検索中…' : '住所からピンを合わせる'}
-                </button>
-                <button type="button" onClick={placeFromHere} disabled={locating}>
-                  現在地
-                </button>
-              </div>
-            </div>
-            <div className="field">
-              <label>地図でピンを刺す</label>
-              <PinMap pin={pin} focusKey={focusKey} onPin={setPin} />
-              <p className="pub-map-note">
-                {pin
-                  ? `ピン: ${pin.lat.toFixed(5)}, ${pin.lng.toFixed(5)}。ドラッグで地図を動かし、クリックで刺し直せます。`
-                  : '住所が分からないときは、地図を動かして店の場所をクリックしてください。'}
-              </p>
             </div>
             <div className="field">
               <label htmlFor="note">補足（任意）</label>

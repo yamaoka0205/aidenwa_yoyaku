@@ -127,11 +127,6 @@ export function OperatorPage({ onToast }: { onToast: (message: string) => void }
                     {app.contactPhone ? ` · ${app.contactPhone}` : ''}
                   </p>
                   {app.address ? <p className="app-note">住所: {app.address}</p> : null}
-                  {app.latitude && app.longitude ? (
-                    <p className="app-note">
-                      地図ピン: {app.latitude}, {app.longitude}
-                    </p>
-                  ) : null}
                   {app.note ? <p className="app-note">{app.note}</p> : null}
                   <p className="app-meta">
                     {app.status} · {app.createdAt}
