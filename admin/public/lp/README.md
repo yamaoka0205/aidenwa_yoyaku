@@ -1,6 +1,4 @@
-# よやく台帳 LP
+# LP assets
 
-1ページ構成です。`index.html` に課題・機能・料金・FAQまでまとめています。
-
-- アンカー: `#issue`（課題） / `#feature`（機能） / `#plan`（料金） / `#faq`（FAQ） / `#contact`（フッター）
-- `feature.html` / `plan.html` / `faq.html` は旧URL向けのリダイレクトのみ
+スタイル（`common.css` / `mobile.css`）と画像はここ。ページ本体は React（`admin/src/pages/LandingPage.tsx`）の `/` で描画します。
+`index.html` / `feature.html` / `plan.html` / `faq.html` は `/` へのリダイレクトです。

@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react'
 import { getStore, updateStore } from '../api'
-import type { Store, StoreFaq, StoreHours } from '../types'
+import type { Store, StoreFaq, StoreHours, StoreTable } from '../types'
 
 type Props = {
   onToast: (message: string) => void
 }
 
 const DURATION_OPTIONS = [60, 90, 120, 150, 180]
+const CAPACITY_OPTIONS = [2, 4, 6, 8]
 
 export function SettingsPage({ onToast }: Props) {
-  const [store, setStore] = useState<Store | null>(null)
+  const [, setStore] = useState<Store | null>(null)
   const [name, setName] = useState('')
   const [duration, setDuration] = useState(120)
   const [hours, setHours] = useState<StoreHours[]>([])
+  const [tables, setTables] = useState<StoreTable[]>([])
   const [faqs, setFaqs] = useState<StoreFaq[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -26,6 +28,7 @@ export function SettingsPage({ onToast }: Props) {
         setName(res.name)
         setDuration(res.standardDurationMin)
         setHours(res.hours)
+        setTables(res.tables.filter((t) => t.active !== false))
         setFaqs(res.faqs.length ? res.faqs : [emptyFaq(1)])
       })
       .catch((err: Error) => setError(err.message))
@@ -40,10 +43,12 @@ export function SettingsPage({ onToast }: Props) {
         name,
         standardDurationMin: duration,
         hours,
+        tables: tables.map((t, i) => ({ ...t, sortOrder: i + 1, active: true })),
         faqs: faqs.filter((f) => f.question.trim() || f.answer.trim()),
       })
       setStore(res)
       setHours(res.hours)
+      setTables(res.tables.filter((t) => t.active !== false))
       setFaqs(res.faqs.length ? res.faqs : [emptyFaq(1)])
       onToast('設定を保存しました')
     } catch (err) {
@@ -51,6 +56,25 @@ export function SettingsPage({ onToast }: Props) {
     } finally {
       setSaving(false)
     }
+  }
+
+  function addTable() {
+    const n = tables.length + 1
+    const id = `T${String(n).padStart(2, '0')}`
+    const nextId = tables.some((t) => t.tableId === id)
+      ? `T${Date.now().toString(36).slice(-4).toUpperCase()}`
+      : id
+    setTables((prev) => [
+      ...prev,
+      {
+        tableId: nextId,
+        label: '4人用',
+        capacity: 4,
+        aiBookable: true,
+        active: true,
+        sortOrder: prev.length + 1,
+      },
+    ])
   }
 
   if (loading) {
@@ -149,22 +173,82 @@ export function SettingsPage({ onToast }: Props) {
 
           <section className="settings-card">
             <h2>3. 席（AI予約枠）</h2>
-            <p className="lead">初期はデモ店の席構成です。AIが使う卓だけが予約に使われます。</p>
+            <p className="lead">卓を追加し、AIが使ってよい席だけオンにしてください。オフの席は当日客用です。</p>
             <div className="table-list">
-              {(store?.tables || []).map((t) => (
-                <div className="table-item" key={t.tableId}>
-                  <div>
-                    <strong>{t.label}</strong>
-                    <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                      {t.capacity}名 / {t.tableId}
+              {tables.map((t, idx) => (
+                <div className="table-item table-item--edit" key={t.tableId}>
+                  <div className="table-item__fields">
+                    <div className="field">
+                      <label>表示名</label>
+                      <input
+                        value={t.label}
+                        onChange={(e) =>
+                          setTables((prev) =>
+                            prev.map((row, i) => (i === idx ? { ...row, label: e.target.value } : row)),
+                          )
+                        }
+                      />
+                    </div>
+                    <div className="field">
+                      <label>人数</label>
+                      <select
+                        value={t.capacity}
+                        onChange={(e) =>
+                          setTables((prev) =>
+                            prev.map((row, i) =>
+                              i === idx
+                                ? {
+                                    ...row,
+                                    capacity: Number(e.target.value),
+                                    label: row.label.match(/^\d+人用$/)
+                                      ? `${e.target.value}人用`
+                                      : row.label,
+                                  }
+                                : row,
+                            ),
+                          )
+                        }
+                      >
+                        {CAPACITY_OPTIONS.map((c) => (
+                          <option key={c} value={c}>
+                            {c}名
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label>ID</label>
+                      <input value={t.tableId} disabled />
                     </div>
                   </div>
-                  <span className={`badge ${t.aiBookable ? 'badge-phone' : 'badge-manual'}`}>
-                    {t.aiBookable ? 'AI予約OK' : '当日客用'}
-                  </span>
+                  <div className="table-item__actions">
+                    <button
+                      type="button"
+                      className={`chip ${t.aiBookable ? 'selected' : ''}`}
+                      onClick={() =>
+                        setTables((prev) =>
+                          prev.map((row, i) =>
+                            i === idx ? { ...row, aiBookable: !row.aiBookable } : row,
+                          ),
+                        )
+                      }
+                    >
+                      {t.aiBookable ? 'AI予約ON' : 'AI予約OFF'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={() => setTables((prev) => prev.filter((_, i) => i !== idx))}
+                    >
+                      削除
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
+            <button type="button" className="btn btn-ghost" onClick={addTable}>
+              ＋ 席を追加
+            </button>
           </section>
 
           <section className="settings-card">

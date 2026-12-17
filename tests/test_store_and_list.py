@@ -111,6 +111,9 @@ class FakeStore:
             self.hours = [h for h in self.hours if h["SK"] != item["SK"]] + [item]
         elif str(item.get("SK", "")).startswith("FAQ#"):
             self.faqs = [f for f in self.faqs if f["SK"] != item["SK"]] + [item]
+        elif str(item.get("SK", "")).startswith("TABLE#"):
+            tid = item.get("tableId")
+            self.tables = [t for t in self.tables if t.get("tableId") != tid] + [item]
 
 
 def test_list_reservations_sorted_and_skips_cancelled():
@@ -150,3 +153,29 @@ def test_get_and_update_store(monkeypatch):
     assert updated["name"] == "さくら食堂"
     assert updated["standardDurationMin"] == 90
     assert any(p.get("SK") == "HOURS#mon" and p.get("openTime") == "12:00" for p in store.puts)
+
+    with_tables = update_store(
+        store,
+        tenant_id="t_demo_001",
+        tables=[
+            {
+                "tableId": "T4-01",
+                "label": "4人用A",
+                "capacity": 4,
+                "aiBookable": False,
+                "active": True,
+                "sortOrder": 1,
+            },
+            {
+                "tableId": "T2-01",
+                "label": "2人用",
+                "capacity": 2,
+                "aiBookable": True,
+                "active": True,
+                "sortOrder": 2,
+            },
+        ],
+    )
+    assert {t["tableId"] for t in with_tables["tables"]} == {"T4-01", "T2-01"}
+    assert next(t for t in with_tables["tables"] if t["tableId"] == "T4-01")["aiBookable"] is False
+    assert next(t for t in with_tables["tables"] if t["tableId"] == "T2-01")["aiBookable"] is True

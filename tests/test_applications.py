@@ -63,6 +63,20 @@ def test_create_and_list_application():
     assert row["longitude"] == "139.767125"
 
 
+def test_create_requires_phone_and_address():
+    store = FakeStore()
+    missing = apps.create_application(
+        store,
+        store_name="必須チェック",
+        contact_name="山田",
+        contact_email="yama@example.com",
+    )
+    assert missing["status"] == "invalid_request"
+    assert missing["reason"] == "missing_fields"
+    assert "contactPhone" in missing["fields"]
+    assert "address" in missing["fields"]
+
+
 def test_review_approve_seeds_tenant():
     store = FakeStore()
     created = apps.create_application(
@@ -70,6 +84,8 @@ def test_review_approve_seeds_tenant():
         store_name="承認食堂",
         contact_name="佐藤",
         contact_email="sato@example.com",
+        contact_phone="0311112222",
+        address="東京都中央区1-1",
     )
     app_id = created["applicationId"]
     result = apps.review_application(
@@ -95,6 +111,7 @@ def test_approve_copies_address_onto_profile():
         store_name="地図食堂",
         contact_name="高橋",
         contact_email="taka@example.com",
+        contact_phone="0666667777",
         address="大阪府大阪市北区梅田1-1",
         latitude="34.702485",
         longitude="135.495951",
@@ -108,6 +125,7 @@ def test_approve_copies_address_onto_profile():
     )
     profile = store.table.items[(f"TENANT#{result['tenantId']}", "PROFILE")]
     assert profile["address"] == "大阪府大阪市北区梅田1-1"
+    assert profile["phoneNumber"] == "0666667777"
     assert profile["latitude"] == "34.702485"
     assert profile["longitude"] == "135.495951"
 
@@ -119,6 +137,8 @@ def test_review_reject():
         store_name="却下食堂",
         contact_name="鈴木",
         contact_email="suzu@example.com",
+        contact_phone="0311112222",
+        address="東京都港区1-1",
     )
     result = apps.review_application(
         store,

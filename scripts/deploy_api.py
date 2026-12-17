@@ -56,6 +56,11 @@ FUNCTIONS = {
         "route": "POST /store/update",
         "key": "updateStore",
     },
+    "BookingAppListCalls": {
+        "handler": "handlers.list_calls.handler",
+        "route": "POST /calls/list",
+        "key": "listCalls",
+    },
     "BookingAppLogin": {
         "handler": "handlers.login.handler",
         "route": "POST /auth/login",
