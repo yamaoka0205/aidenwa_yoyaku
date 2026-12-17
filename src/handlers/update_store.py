@@ -32,6 +32,7 @@ def handler(event: dict[str, Any] | None = None, context: Any = None) -> dict[st
             standard_duration_min=data.get("standardDurationMin"),
             hours=data.get("hours"),
             faqs=data.get("faqs"),
+            tables=data.get("tables"),
         )
         http = 200
         if result.get("status") == "not_found":

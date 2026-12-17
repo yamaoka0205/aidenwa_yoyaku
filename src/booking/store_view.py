@@ -101,6 +101,7 @@ def update_store(
     standard_duration_min: int | None = None,
     hours: list[dict] | None = None,
     faqs: list[dict] | None = None,
+    tables: list[dict] | None = None,
 ) -> dict[str, Any]:
     profile = store.get_profile(tenant_id)
     if not profile:
@@ -172,6 +173,48 @@ def update_store(
             if faq_id not in seen:
                 old = dict(old)
                 old["enabled"] = False
+                old["updatedAt"] = now
+                store.put_item(old)
+
+    if tables is not None:
+        existing_tables = {str(t.get("tableId") or ""): t for t in store.list_tables(tenant_id)}
+        seen_tables: set[str] = set()
+        for idx, row in enumerate(tables):
+            table_id = str(row.get("tableId") or "").strip()
+            if not table_id:
+                continue
+            capacity = int(row.get("capacity") or 0)
+            if capacity not in {2, 4, 6, 8}:
+                return {
+                    "status": "invalid_request",
+                    "tenantId": tenant_id,
+                    "reason": "invalid_table_capacity",
+                }
+            label = str(row.get("label") or "").strip() or f"{capacity}人用"
+            ai_bookable = bool(row.get("aiBookable", False))
+            active = bool(row.get("active", True))
+            sort_order = int(row.get("sortOrder", idx + 1))
+            seen_tables.add(table_id)
+            store.put_item(
+                {
+                    "PK": f"TENANT#{tenant_id}",
+                    "SK": f"TABLE#{table_id}",
+                    "entityType": "TABLE",
+                    "tenantId": tenant_id,
+                    "tableId": table_id,
+                    "capacity": capacity,
+                    "label": label,
+                    "aiBookable": ai_bookable,
+                    "active": active,
+                    "sortOrder": sort_order,
+                    "updatedAt": now,
+                }
+            )
+        for table_id, old in existing_tables.items():
+            if table_id and table_id not in seen_tables:
+                old = dict(old)
+                old["active"] = False
+                old["aiBookable"] = False
                 old["updatedAt"] = now
                 store.put_item(old)
 

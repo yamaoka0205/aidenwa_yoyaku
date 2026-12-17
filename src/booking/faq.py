@@ -44,6 +44,8 @@ def match_faq(faqs: list[dict], utterance: str) -> dict | None:
     best = None
     best_score = 0
     for item in faqs:
+        if item.get("enabled") is False:
+            continue
         tags = item.get("tags") or []
         if isinstance(tags, str):
             tags = [tags]
@@ -101,7 +103,7 @@ def _bedrock_answer(utterance: str, faqs: list[dict], profile: dict | None) -> s
 def answer_faq(
     store: BookingStore, *, tenant_id: str, utterance: str
 ) -> dict[str, Any]:
-    faqs = list_faqs(store, tenant_id)
+    faqs = [f for f in list_faqs(store, tenant_id) if f.get("enabled") is not False]
     profile = store.get_profile(tenant_id)
     matched = match_faq(faqs, utterance)
     if matched:

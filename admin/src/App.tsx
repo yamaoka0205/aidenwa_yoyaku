@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth'
 import { ApplyPage } from './pages/ApplyPage'
+import { CallsPage } from './pages/CallsPage'
 import { LandingPage } from './pages/LandingPage'
 import { LedgerPage } from './pages/LedgerPage'
 import { LoginPage } from './pages/LoginPage'
@@ -50,6 +51,12 @@ function Shell({ onToast }: { onToast: (message: string) => void }) {
           </span>
           予約
         </NavLink>
+        <NavLink to="/app/calls" className={({ isActive }) => (isActive ? 'active' : undefined)}>
+          <span className="icon" aria-hidden>
+            ☎
+          </span>
+          通話
+        </NavLink>
         <NavLink to="/app/settings" className={({ isActive }) => (isActive ? 'active' : undefined)}>
           <span className="icon" aria-hidden>
             ⚙
@@ -68,9 +75,10 @@ function Shell({ onToast }: { onToast: (message: string) => void }) {
 
       <main className="main">
         <Routes>
-          <Route path="/app" element={<LedgerPage onToast={onToast} />} />
-          <Route path="/app/settings" element={<SettingsPage onToast={onToast} />} />
-          <Route path="*" element={<Navigate to="/app" replace />} />
+          <Route index element={<LedgerPage onToast={onToast} />} />
+          <Route path="calls" element={<CallsPage onToast={onToast} />} />
+          <Route path="settings" element={<SettingsPage onToast={onToast} />} />
+          <Route path="*" element={<Navigate to="." replace />} />
         </Routes>
       </main>
     </div>

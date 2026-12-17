@@ -189,6 +189,18 @@ def confirm_reservation(
 
         try:
             store.client.transact_write_items(TransactItems=transact_items)
+            if call_id:
+                from booking.calls import put_call
+
+                put_call(
+                    store,
+                    tenant_id=tenant_id,
+                    call_id=str(call_id),
+                    channel="webrtc" if source == "ai_phone" else "pstn",
+                    result="reserved",
+                    reservation_id=reservation_id,
+                    summary=f"{customer_name.strip()} / {party_size}名 / {date_s} {start_time_s}",
+                )
             return ConfirmResult(
                 status="confirmed",
                 tenantId=tenant_id,

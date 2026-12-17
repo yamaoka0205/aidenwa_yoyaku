@@ -63,3 +63,18 @@ export type ListReservationsResponse = {
   reservations: Reservation[]
   reason?: string
 }
+
+export type CallRecord = {
+  callId: string
+  channel: string
+  direction: string
+  startedAt: string
+  endedAt: string
+  durationSec: number
+  callerNumber: string
+  calledNumber: string
+  result: string
+  transferred: boolean
+  reservationId: string
+  summary: string
+}
