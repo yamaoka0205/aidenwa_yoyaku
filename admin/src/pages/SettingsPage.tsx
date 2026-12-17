@@ -29,7 +29,7 @@ export function SettingsPage({ onToast }: Props) {
         setDuration(res.standardDurationMin)
         setHours(res.hours)
         setTables(res.tables.filter((t) => t.active !== false))
-        setFaqs(res.faqs.length ? res.faqs : [emptyFaq(1)])
+        setFaqs(activeFaqs(res.faqs))
       })
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false))
@@ -44,12 +44,14 @@ export function SettingsPage({ onToast }: Props) {
         standardDurationMin: duration,
         hours,
         tables: tables.map((t, i) => ({ ...t, sortOrder: i + 1, active: true })),
-        faqs: faqs.filter((f) => f.question.trim() || f.answer.trim()),
+        faqs: faqs
+          .filter((f) => f.question.trim() || f.answer.trim())
+          .map((f, i) => ({ ...f, enabled: true, sortOrder: i + 1 })),
       })
       setStore(res)
       setHours(res.hours)
       setTables(res.tables.filter((t) => t.active !== false))
-      setFaqs(res.faqs.length ? res.faqs : [emptyFaq(1)])
+      setFaqs(activeFaqs(res.faqs))
       onToast('設定を保存しました')
     } catch (err) {
       setError(err instanceof Error ? err.message : '保存に失敗しました')
@@ -312,4 +314,9 @@ function emptyFaq(n: number): StoreFaq {
     enabled: true,
     sortOrder: n,
   }
+}
+
+function activeFaqs(faqs: StoreFaq[]): StoreFaq[] {
+  const enabled = faqs.filter((f) => f.enabled !== false)
+  return enabled.length ? enabled : [emptyFaq(1)]
 }

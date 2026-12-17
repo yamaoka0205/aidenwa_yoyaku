@@ -37,6 +37,23 @@ export function LandingPage() {
   }, [])
 
   useEffect(() => {
+    function scrollToHash() {
+      const id = window.location.hash.replace(/^#/, '')
+      if (!id) return
+      const el = document.getElementById(id)
+      if (!el) return
+      const top = el.getBoundingClientRect().top + window.scrollY - 72
+      window.scrollTo({ top, behavior: 'smooth' })
+    }
+    const t = window.setTimeout(scrollToHash, 50)
+    window.addEventListener('hashchange', scrollToHash)
+    return () => {
+      window.clearTimeout(t)
+      window.removeEventListener('hashchange', scrollToHash)
+    }
+  }, [])
+
+  useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : ''
   }, [menuOpen])
 
