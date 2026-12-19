@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { todayInTokyo } from '../dates'
 import {
   ROW_PX,
@@ -14,7 +14,6 @@ import {
   timeToMin,
   timelineRange,
 } from '../timeline'
-
 import type { Reservation, Store } from '../types'
 
 type Props = {
@@ -22,11 +21,29 @@ type Props = {
   store: Store | null
   reservations: Reservation[]
   loading: boolean
+  selectedId: string | null
+  jumpMin: number | null
+  jumpNonce: number
   onPickSlot: (startTime: string, tableId?: string) => void
+  onSelect: (reservation: Reservation) => void
 }
 
-export function TimelineLedger({ date, store, reservations, loading, onPickSlot }: Props) {
-  const [selected, setSelected] = useState<Reservation | null>(null)
+export function TimelineLedger({
+  date,
+  store,
+  reservations,
+  loading,
+  selectedId,
+  jumpMin,
+  jumpNonce,
+  onPickSlot,
+  onSelect,
+}: Props) {
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const reservationsRef = useRef(reservations)
+  useEffect(() => {
+    reservationsRef.current = reservations
+  }, [reservations])
   const hours = hoursForDate(store, date)
   const tables = activeTables(store)
   const { startMin, endMin } = timelineRange(hours)
@@ -44,10 +61,20 @@ export function TimelineLedger({ date, store, reservations, loading, onPickSlot 
   const unassigned = reservations.filter((r) => !r.tableId || !tables.some((t) => t.tableId === r.tableId))
 
   useEffect(() => {
-    setSelected(null)
-  }, [date])
+    const el = scrollRef.current
+    if (!el || loading || hours?.isClosed || !tables.length) return
+    const inService = isToday && nowMin >= startMin && nowMin <= endMin
+    if (jumpMin == null && !inService) {
+      el.scrollTo({ left: 0, behavior: 'auto' })
+      return
+    }
+    const target = jumpMin ?? nowMin
+    const slotIndex = Math.max(0, Math.round((target - startMin) / SLOT_MIN))
+    const left = slotIndex * SLOT_PX
+    el.scrollTo({ left, behavior: jumpMin == null ? 'auto' : 'smooth' })
+  }, [date, loading, hours?.isClosed, tables.length, jumpMin, jumpNonce, isToday, nowMin, startMin, endMin])
 
-  if (loading) {
+  if (loading && !store) {
     return <div className="tl-empty">読み込み中…</div>
   }
 
@@ -71,15 +98,19 @@ export function TimelineLedger({ date, store, reservations, loading, onPickSlot 
 
   return (
     <div className="tl-wrap">
-      <div className="tl-scroll">
+      <div className="tl-scroll" ref={scrollRef}>
         <div className="tl-board" style={{ width: TABLE_COL_PX + gridWidth }}>
           <div className="tl-head">
             <div className="tl-corner" style={{ width: TABLE_COL_PX }}>
-              テーブル／定員
+              卓
             </div>
             <div className="tl-times" style={{ width: gridWidth }}>
               {slots.map((m) => (
-                <div key={m} className="tl-time" style={{ width: SLOT_PX }}>
+                <div
+                  key={m}
+                  className={`tl-time ${m % 60 === 0 ? 'tl-time--hour' : 'tl-time--half'}`}
+                  style={{ width: SLOT_PX }}
+                >
                   {minToTime(m)}
                 </div>
               ))}
@@ -98,10 +129,12 @@ export function TimelineLedger({ date, store, reservations, loading, onPickSlot 
               duration={duration}
               gridWidth={gridWidth}
               nowLeft={nowLeft}
+              nowLabel={nowLeft != null ? minToTime(nowMin) : null}
               lastStartMin={lastStartMin}
               tableId={table.tableId}
+              selectedId={selectedId}
               onPickSlot={onPickSlot}
-              onSelect={setSelected}
+              onSelect={onSelect}
             />
           ))}
 
@@ -116,61 +149,29 @@ export function TimelineLedger({ date, store, reservations, loading, onPickSlot 
               duration={duration}
               gridWidth={gridWidth}
               nowLeft={nowLeft}
+              nowLabel={nowLeft != null ? minToTime(nowMin) : null}
               lastStartMin={lastStartMin}
+              selectedId={selectedId}
               onPickSlot={onPickSlot}
-              onSelect={setSelected}
+              onSelect={onSelect}
             />
           ) : null}
         </div>
       </div>
 
-      <p className="tl-legend">
-        <span className="tl-legend__swatch tl-legend__swatch--manual" />
-        手入力
-        <span className="tl-legend__swatch tl-legend__swatch--phone" />
-        電話AI
-        <span>空き枠をタップすると、その卓と時刻で予約できます</span>
-      </p>
-      {reservations.length === 0 ? (
-        <p className="tl-hint">この日の予約はまだありません。空き枠をタップするか、「予約を入れる」から登録できます。</p>
-      ) : null}
-
-      {selected ? (
-        <aside className="tl-detail" role="dialog" aria-label="予約の詳細">
-          <div className="tl-detail__head">
-            <h2>{selected.customerName} 様</h2>
-            <button type="button" className="btn btn-ghost" onClick={() => setSelected(null)} aria-label="閉じる">
-              ×
-            </button>
-          </div>
-          <dl className="tl-detail__list">
-            <div>
-              <dt>時間</dt>
-              <dd>
-                {selected.startTime}〜{selected.endTime}
-              </dd>
-            </div>
-            <div>
-              <dt>人数</dt>
-              <dd>{selected.partySize}名</dd>
-            </div>
-            <div>
-              <dt>卓</dt>
-              <dd>{tables.find((t) => t.tableId === selected.tableId)?.label || selected.tableId || '卓未定'}</dd>
-            </div>
-            <div>
-              <dt>経路</dt>
-              <dd>{selected.source === 'ai_phone' ? '電話AI' : '手入力'}</dd>
-            </div>
-            {selected.customerPhone ? (
-              <div>
-                <dt>電話</dt>
-                <dd>{selected.customerPhone}</dd>
-              </div>
-            ) : null}
-          </dl>
-        </aside>
-      ) : null}
+      <div className="tl-foot">
+        <p className="tl-legend">
+          <span className="tl-legend__swatch tl-legend__swatch--manual" />
+          手入力
+          <span className="tl-legend__swatch tl-legend__swatch--phone" />
+          電話AI
+        </p>
+        <p className="tl-hint">
+          {reservations.length === 0
+            ? 'この日の予約はまだありません。空き枠をタップすると予約できます。'
+            : '空き枠をタップして予約。帯をタップして詳細。横に動かすと夜の時間が見えます。'}
+        </p>
+      </div>
     </div>
   )
 }
@@ -185,8 +186,10 @@ function TimelineRow({
   duration,
   gridWidth,
   nowLeft,
+  nowLabel,
   lastStartMin,
   tableId,
+  selectedId,
   onPickSlot,
   onSelect,
 }: {
@@ -199,8 +202,10 @@ function TimelineRow({
   duration: number
   gridWidth: number
   nowLeft: number | null
+  nowLabel: string | null
   lastStartMin: number
   tableId?: string
+  selectedId: string | null
   onPickSlot: (startTime: string, tableId?: string) => void
   onSelect: (r: Reservation) => void
 }) {
@@ -217,13 +222,14 @@ function TimelineRow({
             const end = reservationEndMin(r, duration)
             return m < end && m + SLOT_MIN > start
           })
+          const afterLast = m > lastStartMin
           return (
             <button
               key={m}
               type="button"
-              className="tl-cell"
+              className={`tl-cell ${m % 60 === 0 ? 'tl-cell--hour' : ''} ${afterLast ? 'tl-cell--late' : ''}`}
               style={{ width: SLOT_PX }}
-              disabled={m > lastStartMin || occupied}
+              disabled={afterLast || occupied}
               aria-label={`${title} ${minToTime(m)} に予約を入れる`}
               onClick={() => onPickSlot(minToTime(m), tableId)}
             />
@@ -234,28 +240,40 @@ function TimelineRow({
           const end = Math.min(reservationEndMin(r, duration), endMin)
           if (end <= startMin || start >= endMin) return null
           const left = ((start - startMin) / SLOT_MIN) * SLOT_PX
-          const width = Math.max(((end - start) / SLOT_MIN) * SLOT_PX - 6, 48)
+          const width = Math.max(((end - start) / SLOT_MIN) * SLOT_PX - 6, 56)
+          const compact = width < 120
           return (
             <button
               key={r.reservationId}
               type="button"
-              className={`tl-bar ${r.source === 'ai_phone' ? 'tl-bar--phone' : ''}`}
+              className={`tl-bar ${r.source === 'ai_phone' ? 'tl-bar--phone' : ''} ${
+                selectedId === r.reservationId ? 'tl-bar--selected' : ''
+              } ${compact ? 'tl-bar--compact' : ''}`}
               style={{ left, width }}
               onClick={(e) => {
                 e.stopPropagation()
                 onSelect(r)
               }}
             >
-              <span className="tl-bar__time">
-                {r.startTime}〜{r.endTime}
-              </span>
-              <span className="tl-bar__name">
-                {r.customerName}様（{r.partySize}名）
+              {compact ? null : <span className="tl-bar__party">{r.partySize}</span>}
+              <span className="tl-bar__body">
+                <span className="tl-bar__name">
+                  {compact ? `${r.partySize} ${r.customerName}` : `${r.customerName}様`}
+                </span>
+                {compact ? null : (
+                  <span className="tl-bar__time">
+                    {r.startTime}〜{r.endTime}
+                  </span>
+                )}
               </span>
             </button>
           )
         })}
-        {nowLeft != null ? <div className="tl-now" style={{ left: nowLeft }} aria-hidden /> : null}
+        {nowLeft != null ? (
+          <div className="tl-now" style={{ left: nowLeft }} aria-hidden>
+            {nowLabel ? <span>{nowLabel}</span> : null}
+          </div>
+        ) : null}
       </div>
     </div>
   )

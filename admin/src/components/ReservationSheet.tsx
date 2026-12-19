@@ -116,7 +116,9 @@ export function ReservationSheet({
         return
       }
       onCreated(
-        `${date} ${startTime}〜${res.endTime || ''}  ${partySize}名  ${customerName.trim()}様  ${res.tableId || ''}`.trim(),
+        `${date} ${startTime}〜${res.endTime || ''}  ${partySize}名  ${customerName.trim()}様  ${
+          store?.tables.find((t) => t.tableId === (res.tableId || initialTableId))?.label || res.tableId || ''
+        }`.trim(),
       )
       onClose()
     } catch (err) {
@@ -137,6 +139,17 @@ export function ReservationSheet({
           </button>
         </div>
         <div className="sheet-body">
+          {initialStartTime || initialTableId ? (
+            <div className="sheet-context">
+              <strong>
+                {initialStartTime || '時刻未指定'}
+                {initialTableId
+                  ? ` · ${store?.tables.find((t) => t.tableId === initialTableId)?.label || initialTableId}`
+                  : ''}
+              </strong>
+              <span>人数と名前を入れて確定します。</span>
+            </div>
+          ) : null}
           {hours?.isClosed ? <div className="alert alert-warn">この日は定休日です</div> : null}
           {error ? <div className="alert alert-error">{error}</div> : null}
 
@@ -159,12 +172,6 @@ export function ReservationSheet({
             <p className="hint" style={{ marginTop: 8 }}>
               7名以上は電話でスタッフ対応（AI予約対象外）
             </p>
-            {initialTableId ? (
-              <p className="hint" style={{ marginTop: 8 }}>
-                卓:{' '}
-                {store?.tables.find((t) => t.tableId === initialTableId)?.label || initialTableId}
-              </p>
-            ) : null}
           </div>
 
           <div className="field">

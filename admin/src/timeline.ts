@@ -1,9 +1,11 @@
 import type { Reservation, Store, StoreHours, StoreTable } from './types'
 
 export const SLOT_MIN = 30
-export const SLOT_PX = 88
-export const ROW_PX = 64
-export const TABLE_COL_PX = 148
+export const SLOT_PX = 80
+export const ROW_PX = 72
+export const TABLE_COL_PX = 140
+export const LUNCH_MIN = 11 * 60
+export const DINNER_MIN = 17 * 60
 
 export function timeToMin(hhmm: string): number {
   const [h, m] = hhmm.split(':').map(Number)
@@ -46,6 +48,11 @@ export function slotStarts(startMin: number, endMin: number, step = SLOT_MIN): n
 export function reservationEndMin(r: Reservation, fallbackDuration: number): number {
   if (r.endTime) return timeToMin(r.endTime)
   return timeToMin(r.startTime) + fallbackDuration
+}
+
+export function tableLabel(store: Store | null, tableId?: string): string {
+  if (!tableId) return '卓未定'
+  return store?.tables.find((t) => t.tableId === tableId)?.label || tableId
 }
 
 export function nowMinInTokyo(): number {

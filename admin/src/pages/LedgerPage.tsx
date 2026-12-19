@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getStore, listReservations } from '../api'
-import { formatDateFull, shiftDate, todayInTokyo } from '../dates'
+import { formatDateLedger, shiftDate, todayInTokyo } from '../dates'
+import { ReservationDetail } from '../components/ReservationDetail'
 import { ReservationSheet } from '../components/ReservationSheet'
 import { TimelineLedger } from '../components/TimelineLedger'
+import { DINNER_MIN, LUNCH_MIN, tableLabel } from '../timeline'
 import type { Reservation, Store } from '../types'
 
 type Props = {
@@ -20,7 +22,14 @@ export function LedgerPage({ onToast }: Props) {
   const [sheetOpen, setSheetOpen] = useState(false)
   const [sheetStart, setSheetStart] = useState<string | undefined>(undefined)
   const [sheetTableId, setSheetTableId] = useState<string | undefined>(undefined)
-  const [view, setView] = useState<'timeline' | 'list'>('timeline')
+  const [view, setView] = useState<'timeline' | 'list'>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 720 ? 'list' : 'timeline',
+  )
+  const [selected, setSelected] = useState<Reservation | null>(null)
+  const [jumpMin, setJumpMin] = useState<number | null>(null)
+  const [jumpNonce, setJumpNonce] = useState(0)
+  const today = todayInTokyo()
+  const tomorrow = shiftDate(today, 1)
 
   const reload = useCallback(async () => {
     setLoading(true)
@@ -42,17 +51,24 @@ export function LedgerPage({ onToast }: Props) {
     void reload()
   }, [reload])
 
+  useEffect(() => {
+    setRows([])
+    setSelected(null)
+    setJumpMin(null)
+  }, [date])
+
   function openSheet(startTime?: string, tableId?: string) {
+    setSelected(null)
     setSheetStart(startTime)
     setSheetTableId(tableId)
     setSheetOpen(true)
   }
 
   return (
-    <>
+    <div className="ledger-page">
       <header className="topbar">
         <div>
-          <h1>予約管理</h1>
+          <h1>予約台帳</h1>
           <div className="store-chip" style={{ marginTop: 8 }}>
             {store?.name || '店舗を読み込み中…'}
           </div>
@@ -65,59 +81,89 @@ export function LedgerPage({ onToast }: Props) {
       <div className="content content--ledger">
         {error ? <div className="status-banner">読み込みエラー: {error}</div> : null}
 
-        <div className="toolbar">
+        <div className="toolbar toolbar--ledger">
           <div className="date-nav">
             <button type="button" aria-label="前日" onClick={() => setDate((d) => shiftDate(d, -1))}>
               ‹
             </button>
-            <div className="date-label">{formatDateFull(date)}</div>
+            <div className="date-label">{formatDateLedger(date)}</div>
             <button type="button" aria-label="翌日" onClick={() => setDate((d) => shiftDate(d, 1))}>
               ›
             </button>
           </div>
-          <button type="button" className="btn btn-ghost" onClick={() => setDate(todayInTokyo())}>
+          <button
+            type="button"
+            className={`btn btn-ghost ${date === today ? 'active' : ''}`}
+            onClick={() => setDate(today)}
+          >
             今日
           </button>
           <button
             type="button"
-            className={`btn btn-ghost ${view === 'timeline' ? 'active' : ''}`}
-            onClick={() => setView('timeline')}
+            className={`btn btn-ghost ${date === tomorrow ? 'active' : ''}`}
+            onClick={() => setDate(tomorrow)}
           >
-            タイムライン
+            明日
           </button>
-          <button
-            type="button"
-            className={`btn btn-ghost ${view === 'list' ? 'active' : ''}`}
-            onClick={() => setView('list')}
-          >
-            一覧
-          </button>
+          {view === 'timeline' ? (
+            <>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => {
+                  setJumpMin(LUNCH_MIN)
+                  setJumpNonce((n) => n + 1)
+                }}
+              >
+                ランチ
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => {
+                  setJumpMin(DINNER_MIN)
+                  setJumpNonce((n) => n + 1)
+                }}
+              >
+                ディナー
+              </button>
+            </>
+          ) : null}
+          <div className="view-switch" role="tablist" aria-label="表示切替">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === 'timeline'}
+              className={view === 'timeline' ? 'active' : ''}
+              onClick={() => setView('timeline')}
+            >
+              タイムライン
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === 'list'}
+              className={view === 'list' ? 'active' : ''}
+              onClick={() => setView('list')}
+            >
+              一覧
+            </button>
+          </div>
           <button type="button" className="btn btn-ghost" onClick={() => void reload()} disabled={loading}>
-            更新
+            {loading ? '更新中' : '更新'}
           </button>
         </div>
 
-        <div className="summary">
-          <div className="summary-card">
-            <div className="label">予約</div>
-            <div className="value">
-              {count}
-              <span className="unit">組</span>
-            </div>
-          </div>
-          <div className="summary-card">
-            <div className="label">人数合計</div>
-            <div className="value">
-              {partyTotal}
-              <span className="unit">名</span>
-            </div>
-          </div>
-          <div className="summary-card">
-            <div className="label">利用時間</div>
-            <div className="value" style={{ fontSize: 22 }}>
-              {store ? `${store.standardDurationMin}分` : '—'}
-            </div>
-          </div>
+        <div className="summary summary--ledger">
+          <span>
+            予約 <strong>{count}</strong>組
+          </span>
+          <span>
+            人数 <strong>{partyTotal}</strong>名
+          </span>
+          <span>
+            利用時間 <strong>{store ? `${store.standardDurationMin}分` : '—'}</strong>
+          </span>
         </div>
 
         {view === 'timeline' ? (
@@ -126,11 +172,15 @@ export function LedgerPage({ onToast }: Props) {
             store={store}
             reservations={rows}
             loading={loading}
+            selectedId={selected?.reservationId ?? null}
+            jumpMin={jumpMin}
+            jumpNonce={jumpNonce}
             onPickSlot={(startTime, tableId) => openSheet(startTime, tableId)}
+            onSelect={setSelected}
           />
         ) : (
           <div className="ledger">
-            {loading ? (
+            {loading && rows.length === 0 ? (
               <div className="ledger-empty">読み込み中…</div>
             ) : rows.length === 0 ? (
               <div className="ledger-empty">
@@ -138,8 +188,15 @@ export function LedgerPage({ onToast }: Props) {
                 右上の「予約を入れる」か、電話AIからの予約がここに並びます。
               </div>
             ) : (
-              rows.map((r) => (
-                <div className="res-row" key={r.reservationId}>
+              [...rows]
+                .sort((a, b) => a.startTime.localeCompare(b.startTime) || a.customerName.localeCompare(b.customerName))
+                .map((r) => (
+                <button
+                  type="button"
+                  className={`res-row ${selected?.reservationId === r.reservationId ? 'res-row--selected' : ''}`}
+                  key={r.reservationId}
+                  onClick={() => setSelected(r)}
+                >
                   <div className="res-time">{r.startTime}</div>
                   <div className="res-party">{r.partySize}</div>
                   <div>
@@ -148,19 +205,23 @@ export function LedgerPage({ onToast }: Props) {
                       <span>
                         {r.startTime}〜{r.endTime}
                       </span>
-                      <span>{r.tableId || '卓未定'}</span>
+                      <span>{tableLabel(store, r.tableId)}</span>
                       {r.customerPhone ? <span>{r.customerPhone}</span> : null}
                       <span className={`badge ${r.source === 'ai_phone' ? 'badge-phone' : 'badge-manual'}`}>
                         {r.source === 'ai_phone' ? '電話AI' : '手入力'}
                       </span>
                     </div>
                   </div>
-                </div>
+                </button>
               ))
             )}
           </div>
         )}
       </div>
+
+      {selected ? (
+        <ReservationDetail reservation={selected} store={store} onClose={() => setSelected(null)} />
+      ) : null}
 
       <ReservationSheet
         open={sheetOpen}
@@ -174,6 +235,6 @@ export function LedgerPage({ onToast }: Props) {
           void reload()
         }}
       />
-    </>
+    </div>
   )
 }
