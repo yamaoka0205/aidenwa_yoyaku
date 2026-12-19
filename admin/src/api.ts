@@ -118,6 +118,7 @@ export function confirmReservation(input: {
   partySize: number
   customerName: string
   customerPhone?: string
+  tableId?: string
 }) {
   return post<{
     status: string
@@ -131,6 +132,7 @@ export function confirmReservation(input: {
     partySize: input.partySize,
     customerName: input.customerName,
     customerPhone: input.customerPhone || undefined,
+    tableId: input.tableId || undefined,
     source: 'manual',
   })
 }
