@@ -24,7 +24,10 @@ python3 scripts/deploy_api.py            # Lambda に Cognito 設定を渡す
 
 ## 起動
 
+Node.js は **20.19 以上、または 22.12 以上** が必要です。20.17 などそれより古い版では、Vite 8 が Windows 向けの部品を読めず `Cannot find native binding` で止まります。
+
 ```bash
+node -v
 cd admin
 cp .env.example .env.local
 # .env.local の VITE_API_BASE_URL に API Gateway の base URL を入れる
@@ -32,6 +35,21 @@ cp .env.example .env.local
 npm install
 npm run dev
 ```
+
+### Windows で Node.js を入れ直す
+
+1. [Node.js](https://nodejs.org/) から 22 LTS を入れる
+2. 開いていたターミナルを閉じ、新しい PowerShell で `node -v` を実行する
+3. 以前の `node_modules` を消して入れ直す
+
+```powershell
+cd admin
+Remove-Item -Recurse -Force node_modules
+npm install
+npm run dev
+```
+
+`nvm-windows` を使う場合は、`admin` で `nvm install 22` のあと `nvm use 22` を実行します。
 
 ブラウザで `http://localhost:5173` を開く。  
 開発時は `/api/*` を Vite が `VITE_API_BASE_URL` へプロキシします。

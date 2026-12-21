@@ -172,15 +172,37 @@ def _reset_for_correction(state: DialogState) -> None:
     state.last_prompt = "もう一度伺います。" + PROMPTS["party_size"]
 
 
+_DIGIT_TRANS = str.maketrans("１２", "12")
+
+
+def _confirm_choice(dtmf: str | None, utterance: str | None) -> str | None:
+    """Lex often delivers keypad 1/2 as inputTranscript, not a separate dtmf field."""
+    for raw in (dtmf, utterance):
+        if raw is None:
+            continue
+        token = str(raw).strip().translate(_DIGIT_TRANS)
+        if token in ("1", "2"):
+            return token
+    return None
+
+
+def _blank_to_none(value: Any) -> Any:
+    if value is None:
+        return None
+    if isinstance(value, str) and not value.strip():
+        return None
+    return value
+
+
 def state_from_dict(data: dict[str, Any]) -> DialogState:
     phase = str(data.get("phase") or "collect")
-    date = data.get("date") or None
-    time = data.get("time") or data.get("startTime") or None
-    party_size = (
-        int(data["partySize"]) if data.get("partySize") not in (None, "") else None
-    )
-    name = data.get("name") or data.get("customerName") or None
-    step = str(data.get("step") or "")
+    date = _blank_to_none(data.get("date"))
+    time = _blank_to_none(data.get("time") or data.get("startTime"))
+    raw_party = _blank_to_none(data.get("partySize"))
+    party_size = int(raw_party) if raw_party is not None else None
+    name = _blank_to_none(data.get("name") or data.get("customerName"))
+    raw_duration = _blank_to_none(data.get("durationMin"))
+    step = str(data.get("step") or "").strip()
     if not step:
         if phase == "confirm":
             step = "confirm"
@@ -207,8 +229,8 @@ def state_from_dict(data: dict[str, Any]) -> DialogState:
         last_prompt=str(data.get("lastPrompt") or ""),
         result_status=str(data.get("resultStatus") or ""),
         reservation_id=str(data.get("reservationId") or ""),
-        duration_min=int(data["durationMin"]) if data.get("durationMin") not in (None, "") else None,
-        end_time=data.get("endTime") or None,
+        duration_min=int(raw_duration) if raw_duration is not None else None,
+        end_time=_blank_to_none(data.get("endTime")),
     )
 
 
@@ -229,6 +251,23 @@ def state_to_dict(state: DialogState) -> dict[str, Any]:
         "endTime": d["end_time"] or "",
         "missing": "",
     }
+
+
+def _finish(out: dict[str, Any]) -> dict[str, Any]:
+    """Attach Connect-flow routing keys (Helpdesk-style routingAction)."""
+    action = out.get("action") or "listen"
+    if action == "confirm_dtmf":
+        routing = "CONFIRM"
+    elif action == "handoff":
+        routing = "HANDOFF"
+    elif action == "speak" or out.get("phase") == "done":
+        routing = "END"
+    else:
+        routing = "LISTEN"
+    out["routingAction"] = routing
+    # Connect MessageParticipant reads this (same name as AIHelpdesk flow).
+    out["aiResponseText"] = out.get("prompt") or ""
+    return out
 
 
 def handle_reservation_turn(
@@ -256,18 +295,19 @@ def handle_reservation_turn(
         out = state_to_dict(state)
         out["prompt"] = state.last_prompt
         out["action"] = "listen"
-        return out
+        return _finish(out)
 
-    if state.step == "short_stay" and dtmf:
-        if dtmf == "1":
+    if state.step == "short_stay":
+        choice = _confirm_choice(dtmf, utterance)
+        if choice == "1":
             state.step = "confirm"
             state.phase = "confirm"
             state.last_prompt = _confirm_text(state)
             out = state_to_dict(state)
             out["prompt"] = state.last_prompt
             out["action"] = "confirm_dtmf"
-            return out
-        if dtmf == "2":
+            return _finish(out)
+        if choice == "2":
             state.time = None
             state.duration_min = None
             state.end_time = None
@@ -277,15 +317,16 @@ def handle_reservation_turn(
             out = state_to_dict(state)
             out["prompt"] = state.last_prompt
             out["action"] = "listen"
-            return out
+            return _finish(out)
         state.last_prompt = _short_stay_text(state)
         out = state_to_dict(state)
         out["prompt"] = state.last_prompt
         out["action"] = "confirm_dtmf"
-        return out
+        return _finish(out)
 
-    if state.step == "confirm" and dtmf:
-        if dtmf == "1":
+    if state.step == "confirm":
+        choice = _confirm_choice(dtmf, utterance)
+        if choice == "1":
             result = confirm_reservation(
                 store,
                 tenant_id=tenant_id,
@@ -312,7 +353,7 @@ def handle_reservation_turn(
                 out = state_to_dict(state)
                 out["prompt"] = state.last_prompt
                 out["action"] = "confirm_dtmf"
-                return out
+                return _finish(out)
             elif result.status == "full":
                 state.time = None
                 state.duration_min = None
@@ -331,13 +372,20 @@ def handle_reservation_turn(
             out = state_to_dict(state)
             out["prompt"] = state.last_prompt
             out["action"] = "speak" if state.phase == "done" else "listen"
-            return out
-        if dtmf == "2":
+            return _finish(out)
+        if choice == "2":
             _reset_for_correction(state)
             out = state_to_dict(state)
             out["prompt"] = state.last_prompt
             out["action"] = "listen"
-            return out
+            return _finish(out)
+        # Unrecognized input on confirm → re-ask (do not re-run availability).
+        state.phase = "confirm"
+        state.last_prompt = _confirm_text(state)
+        out = state_to_dict(state)
+        out["prompt"] = state.last_prompt
+        out["action"] = "confirm_dtmf"
+        return _finish(out)
 
     # Collect current field only
     if state.step in STEPS:
@@ -348,7 +396,7 @@ def handle_reservation_turn(
             out = state_to_dict(state)
             out["prompt"] = state.last_prompt
             out["action"] = "listen"
-            return out
+            return _finish(out)
 
     nxt = _next_step(state)
     if nxt == "handoff":
@@ -359,7 +407,7 @@ def handle_reservation_turn(
         out = state_to_dict(state)
         out["prompt"] = state.last_prompt
         out["action"] = "handoff"
-        return out
+        return _finish(out)
 
     if nxt in STEPS:
         state.step = nxt
@@ -368,7 +416,7 @@ def handle_reservation_turn(
         out = state_to_dict(state)
         out["prompt"] = state.last_prompt
         out["action"] = "listen"
-        return out
+        return _finish(out)
 
     # All fields present → availability then confirm
     avail = check_availability(
@@ -387,7 +435,7 @@ def handle_reservation_turn(
         out = state_to_dict(state)
         out["prompt"] = state.last_prompt
         out["action"] = "handoff"
-        return out
+        return _finish(out)
     if avail.status == "short_stay_available":
         state.duration_min = avail.durationMin
         state.end_time = avail.endTime
@@ -397,7 +445,7 @@ def handle_reservation_turn(
         out = state_to_dict(state)
         out["prompt"] = state.last_prompt
         out["action"] = "confirm_dtmf"
-        return out
+        return _finish(out)
     if avail.status != "available":
         reasons = {
             "full": ("time", "その時間は満席です。" + PROMPTS["time"]),
@@ -423,7 +471,7 @@ def handle_reservation_turn(
         out = state_to_dict(state)
         out["prompt"] = state.last_prompt
         out["action"] = "listen"
-        return out
+        return _finish(out)
 
     state.duration_min = avail.durationMin
     state.end_time = avail.endTime
@@ -433,4 +481,4 @@ def handle_reservation_turn(
     out = state_to_dict(state)
     out["prompt"] = state.last_prompt
     out["action"] = "confirm_dtmf"
-    return out
+    return _finish(out)
