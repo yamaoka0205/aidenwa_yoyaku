@@ -80,6 +80,10 @@ export function getStore() {
 export function updateStore(input: {
   name?: string
   standardDurationMin?: number
+  walkInReserveTables?: number
+  maxStartsPer30Min?: number
+  shortStayEnabled?: boolean
+  minDurationMin?: number
   hours?: StoreHours[]
   faqs?: StoreFaq[]
   tables?: StoreTable[]
@@ -98,6 +102,8 @@ export function checkAvailability(input: {
   date: string
   startTime: string
   partySize: number
+  durationMin?: number
+  tableId?: string
 }) {
   return post<{
     status: string
@@ -105,10 +111,14 @@ export function checkAvailability(input: {
     tableId?: string
     reason?: string
     standardDurationMin?: number
+    durationMin?: number
+    reassigned?: { reservationId: string; fromTableId: string; toTableId: string }[]
   }>('/availability/check', {
     date: input.date,
     startTime: input.startTime,
     partySize: input.partySize,
+    durationMin: input.durationMin,
+    tableId: input.tableId,
   })
 }
 
@@ -119,6 +129,7 @@ export function confirmReservation(input: {
   customerName: string
   customerPhone?: string
   tableId?: string
+  durationMin?: number
 }) {
   return post<{
     status: string
@@ -126,6 +137,7 @@ export function confirmReservation(input: {
     endTime?: string
     tableId?: string
     reason?: string
+    durationMin?: number
   }>('/reservations/confirm', {
     date: input.date,
     startTime: input.startTime,
@@ -133,6 +145,7 @@ export function confirmReservation(input: {
     customerName: input.customerName,
     customerPhone: input.customerPhone || undefined,
     tableId: input.tableId || undefined,
+    durationMin: input.durationMin,
     source: 'manual',
   })
 }

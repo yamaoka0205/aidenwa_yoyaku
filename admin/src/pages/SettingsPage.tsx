@@ -7,12 +7,17 @@ type Props = {
 }
 
 const DURATION_OPTIONS = [60, 90, 120, 150, 180]
+const MIN_DURATION_OPTIONS = [30, 45, 60]
 const CAPACITY_OPTIONS = [2, 4, 6, 8]
 
 export function SettingsPage({ onToast }: Props) {
   const [, setStore] = useState<Store | null>(null)
   const [name, setName] = useState('')
   const [duration, setDuration] = useState(120)
+  const [walkInReserve, setWalkInReserve] = useState(0)
+  const [maxStarts, setMaxStarts] = useState(0)
+  const [shortStay, setShortStay] = useState(false)
+  const [minDuration, setMinDuration] = useState(45)
   const [hours, setHours] = useState<StoreHours[]>([])
   const [tables, setTables] = useState<StoreTable[]>([])
   const [faqs, setFaqs] = useState<StoreFaq[]>([])
@@ -27,6 +32,10 @@ export function SettingsPage({ onToast }: Props) {
         setStore(res)
         setName(res.name)
         setDuration(res.standardDurationMin)
+        setWalkInReserve(res.walkInReserveTables ?? 0)
+        setMaxStarts(res.maxStartsPer30Min ?? 0)
+        setShortStay(Boolean(res.shortStayEnabled))
+        setMinDuration(res.minDurationMin ?? 45)
         setHours(res.hours)
         setTables(res.tables.filter((t) => t.active !== false))
         setFaqs(activeFaqs(res.faqs))
@@ -42,14 +51,22 @@ export function SettingsPage({ onToast }: Props) {
       const res = await updateStore({
         name,
         standardDurationMin: duration,
+        walkInReserveTables: walkInReserve,
+        maxStartsPer30Min: maxStarts,
+        shortStayEnabled: shortStay,
+        minDurationMin: minDuration,
         hours,
-        tables: tables.map((t, i) => ({ ...t, sortOrder: i + 1, active: true })),
+        tables: tables.map((t, i) => ({ ...t, sortOrder: i + 1, active: true, aiBookable: true })),
         faqs: faqs
           .filter((f) => f.question.trim() || f.answer.trim())
           .map((f, i) => ({ ...f, enabled: true, sortOrder: i + 1 })),
       })
       setStore(res)
       setHours(res.hours)
+      setWalkInReserve(res.walkInReserveTables ?? 0)
+      setMaxStarts(res.maxStartsPer30Min ?? 0)
+      setShortStay(Boolean(res.shortStayEnabled))
+      setMinDuration(res.minDurationMin ?? 45)
       setTables(res.tables.filter((t) => t.active !== false))
       setFaqs(activeFaqs(res.faqs))
       onToast('設定を保存しました')
@@ -110,7 +127,7 @@ export function SettingsPage({ onToast }: Props) {
         <div className="settings-stack">
           <section className="settings-card">
             <h2>1. 基本</h2>
-            <p className="lead">店名と、1組あたりの利用時間だけ決めます。</p>
+            <p className="lead">店名と、1組あたりの標準利用時間を決めます。</p>
             <div className="field">
               <label>店名</label>
               <input value={name} onChange={(e) => setName(e.target.value)} />
@@ -123,7 +140,10 @@ export function SettingsPage({ onToast }: Props) {
                     key={m}
                     type="button"
                     className={`chip ${duration === m ? 'selected' : ''}`}
-                    onClick={() => setDuration(m)}
+                    onClick={() => {
+                      setDuration(m)
+                      if (minDuration >= m) setMinDuration(m > 45 ? 45 : 30)
+                    }}
                   >
                     {m}分
                   </button>
@@ -174,8 +194,69 @@ export function SettingsPage({ onToast }: Props) {
           </section>
 
           <section className="settings-card">
-            <h2>3. 席（AI予約枠）</h2>
-            <p className="lead">卓を追加し、AIが使ってよい席だけオンにしてください。オフの席は当日客用です。</p>
+            <h2>3. 席と予約の受け方</h2>
+            <p className="lead">
+              予約時刻には席を確保します。電話予約は当日客用の卓数を残し、人数に合う卓へ案内します。
+            </p>
+            <div className="field">
+              <label>当日客用に残す卓数</label>
+              <input
+                type="number"
+                min={0}
+                max={tables.length}
+                value={walkInReserve}
+                onChange={(e) => setWalkInReserve(Math.max(0, Number(e.target.value) || 0))}
+              />
+              <p className="hint">電話予約のあと、この卓数は空けたままにします。スタッフの手入力はこの制限を使いません。</p>
+            </div>
+            <div className="field">
+              <label>30分あたりの予約上限</label>
+              <input
+                type="number"
+                min={0}
+                max={40}
+                value={maxStarts}
+                onChange={(e) => setMaxStarts(Math.max(0, Number(e.target.value) || 0))}
+              />
+              <p className="hint">0なら制限なし。同じ30分に始まる電話予約の件数です。</p>
+            </div>
+            <div className="field">
+              <label>短い利用時間の案内</label>
+              <div className="chips">
+                <button
+                  type="button"
+                  className={`chip ${shortStay ? 'selected' : ''}`}
+                  onClick={() => setShortStay(true)}
+                >
+                  案内する
+                </button>
+                <button
+                  type="button"
+                  className={`chip ${!shortStay ? 'selected' : ''}`}
+                  onClick={() => setShortStay(false)}
+                >
+                  案内しない
+                </button>
+              </div>
+              <p className="hint">標準時間では満席でも、次の予約までの空きが足りるときだけ短い時間を提案します。</p>
+            </div>
+            {shortStay ? (
+              <div className="field">
+                <label>最短の利用時間</label>
+                <div className="chips">
+                  {MIN_DURATION_OPTIONS.filter((m) => m < duration).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      className={`chip ${minDuration === m ? 'selected' : ''}`}
+                      onClick={() => setMinDuration(m)}
+                    >
+                      {m}分
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
             <div className="table-list">
               {tables.map((t, idx) => (
                 <div className="table-item table-item--edit" key={t.tableId}>
@@ -224,19 +305,6 @@ export function SettingsPage({ onToast }: Props) {
                     </div>
                   </div>
                   <div className="table-item__actions">
-                    <button
-                      type="button"
-                      className={`chip ${t.aiBookable ? 'selected' : ''}`}
-                      onClick={() =>
-                        setTables((prev) =>
-                          prev.map((row, i) =>
-                            i === idx ? { ...row, aiBookable: !row.aiBookable } : row,
-                          ),
-                        )
-                      }
-                    >
-                      {t.aiBookable ? 'AI予約ON' : 'AI予約OFF'}
-                    </button>
                     <button
                       type="button"
                       className="btn btn-danger"

@@ -32,11 +32,13 @@ class DialogState:
     time: str | None = None
     party_size: int | None = None
     name: str | None = None
-    step: str = "party_size"  # party_size | date | time | name | confirm | done
+    step: str = "party_size"  # party_size | date | time | name | short_stay | confirm | done
     phase: str = "collect"  # collect | confirm | done (kept for Connect/Lex attrs)
     last_prompt: str = ""
     result_status: str = ""
     reservation_id: str = ""
+    duration_min: int | None = None
+    end_time: str | None = None
 
 
 def _normalize_family_name(text: str) -> str | None:
@@ -139,10 +141,22 @@ def _next_step(state: DialogState) -> str:
 def _confirm_text(state: DialogState) -> str:
     d = parse_date(state.date)  # type: ignore[arg-type]
     weekday = WEEKDAY_JA[d.weekday()]
+    until = f"から{state.end_time}まで" if state.end_time else ""
+    stay = ""
+    if state.duration_min:
+        stay = f"{state.duration_min}分の"
     return (
         f"{state.party_size}名の{state.name}様、"
-        f"{d.month}月{d.day}日 {weekday} {state.time}でよろしいですか。"
+        f"{d.month}月{d.day}日 {weekday} {state.time}{until}、{stay}ご利用でよろしいですか。"
         "よろしければ1を、訂正する場合は2を押してください。"
+    )
+
+
+def _short_stay_text(state: DialogState) -> str:
+    return (
+        f"通常の時間では満席ですが、{state.time}から{state.end_time}までの"
+        f"{state.duration_min}分でしたらご案内できます。"
+        "この時間でよければ1を、別の時刻なら2を押してください。"
     )
 
 
@@ -151,6 +165,8 @@ def _reset_for_correction(state: DialogState) -> None:
     state.time = None
     state.party_size = None
     state.name = None
+    state.duration_min = None
+    state.end_time = None
     state.step = "party_size"
     state.phase = "collect"
     state.last_prompt = "もう一度伺います。" + PROMPTS["party_size"]
@@ -191,6 +207,8 @@ def state_from_dict(data: dict[str, Any]) -> DialogState:
         last_prompt=str(data.get("lastPrompt") or ""),
         result_status=str(data.get("resultStatus") or ""),
         reservation_id=str(data.get("reservationId") or ""),
+        duration_min=int(data["durationMin"]) if data.get("durationMin") not in (None, "") else None,
+        end_time=data.get("endTime") or None,
     )
 
 
@@ -207,6 +225,8 @@ def state_to_dict(state: DialogState) -> dict[str, Any]:
         "lastPrompt": d["last_prompt"],
         "resultStatus": d["result_status"],
         "reservationId": d["reservation_id"],
+        "durationMin": "" if d["duration_min"] is None else str(d["duration_min"]),
+        "endTime": d["end_time"] or "",
         "missing": "",
     }
 
@@ -238,6 +258,32 @@ def handle_reservation_turn(
         out["action"] = "listen"
         return out
 
+    if state.step == "short_stay" and dtmf:
+        if dtmf == "1":
+            state.step = "confirm"
+            state.phase = "confirm"
+            state.last_prompt = _confirm_text(state)
+            out = state_to_dict(state)
+            out["prompt"] = state.last_prompt
+            out["action"] = "confirm_dtmf"
+            return out
+        if dtmf == "2":
+            state.time = None
+            state.duration_min = None
+            state.end_time = None
+            state.step = "time"
+            state.phase = "collect"
+            state.last_prompt = PROMPTS["time"]
+            out = state_to_dict(state)
+            out["prompt"] = state.last_prompt
+            out["action"] = "listen"
+            return out
+        state.last_prompt = _short_stay_text(state)
+        out = state_to_dict(state)
+        out["prompt"] = state.last_prompt
+        out["action"] = "confirm_dtmf"
+        return out
+
     if state.step == "confirm" and dtmf:
         if dtmf == "1":
             result = confirm_reservation(
@@ -249,6 +295,7 @@ def handle_reservation_turn(
                 customer_name=str(state.name),
                 customer_phone=caller_number if caller_number_available else None,
                 source="ai_phone",
+                duration_min=state.duration_min,
             )
             if result.status == "confirmed":
                 state.step = "done"
@@ -256,8 +303,20 @@ def handle_reservation_turn(
                 state.result_status = "confirmed"
                 state.reservation_id = result.reservationId or ""
                 state.last_prompt = "ご予約を承りました。当日お待ちしております。"
+            elif result.status == "short_stay_available":
+                state.duration_min = result.durationMin
+                state.end_time = result.endTime
+                state.step = "short_stay"
+                state.phase = "confirm"
+                state.last_prompt = _short_stay_text(state)
+                out = state_to_dict(state)
+                out["prompt"] = state.last_prompt
+                out["action"] = "confirm_dtmf"
+                return out
             elif result.status == "full":
                 state.time = None
+                state.duration_min = None
+                state.end_time = None
                 state.step = "time"
                 state.phase = "collect"
                 state.last_prompt = (
@@ -318,6 +377,7 @@ def handle_reservation_turn(
         date_s=str(state.date),
         start_time_s=str(state.time),
         party_size=int(state.party_size),  # type: ignore[arg-type]
+        source="ai_phone",
     )
     if avail.status == "human_handoff":
         state.step = "done"
@@ -327,6 +387,16 @@ def handle_reservation_turn(
         out = state_to_dict(state)
         out["prompt"] = state.last_prompt
         out["action"] = "handoff"
+        return out
+    if avail.status == "short_stay_available":
+        state.duration_min = avail.durationMin
+        state.end_time = avail.endTime
+        state.step = "short_stay"
+        state.phase = "confirm"
+        state.last_prompt = _short_stay_text(state)
+        out = state_to_dict(state)
+        out["prompt"] = state.last_prompt
+        out["action"] = "confirm_dtmf"
         return out
     if avail.status != "available":
         reasons = {
@@ -340,9 +410,13 @@ def handle_reservation_turn(
         )
         if step == "time":
             state.time = None
+            state.duration_min = None
+            state.end_time = None
         if step == "date":
             state.date = None
             state.time = None
+            state.duration_min = None
+            state.end_time = None
         state.step = step
         state.phase = "collect"
         state.last_prompt = prompt
@@ -351,6 +425,8 @@ def handle_reservation_turn(
         out["action"] = "listen"
         return out
 
+    state.duration_min = avail.durationMin
+    state.end_time = avail.endTime
     state.step = "confirm"
     state.phase = "confirm"
     state.last_prompt = _confirm_text(state)

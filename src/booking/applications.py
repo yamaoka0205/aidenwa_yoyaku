@@ -183,6 +183,10 @@ def _seed_tenant_basics(
             "status": "active",
             "standardDurationMin": 120,
             "reservationSlotMin": 15,
+            "walkInReserveTables": 2,
+            "maxStartsPer30Min": 0,
+            "shortStayEnabled": True,
+            "minDurationMin": 45,
             "timezone": "Asia/Tokyo",
             "createdAt": now,
             "updatedAt": now,
@@ -217,8 +221,8 @@ def _seed_tenant_basics(
         ("T4-04", 4, "4人用D", True, 4),
         ("T6-01", 6, "6人用A", True, 5),
         ("T6-02", 6, "6人用B", True, 6),
-        ("T4-05", 4, "4人用E（当日客用）", False, 7),
-        ("T4-06", 4, "4人用F（当日客用）", False, 8),
+        ("T4-05", 4, "4人用E", True, 7),
+        ("T4-06", 4, "4人用F", True, 8),
     ]
     for table_id, capacity, label, ai, order in tables:
         store.put_item(

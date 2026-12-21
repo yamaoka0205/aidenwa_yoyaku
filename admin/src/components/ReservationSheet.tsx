@@ -28,9 +28,16 @@ export function ReservationSheet({
   const [customerPhone, setCustomerPhone] = useState('')
   const [checking, setChecking] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [avail, setAvail] = useState<{ status: string; endTime?: string; tableId?: string; reason?: string } | null>(
-    null,
-  )
+  const [avail, setAvail] = useState<{
+    status: string
+    endTime?: string
+    tableId?: string
+    reason?: string
+    durationMin?: number
+    standardDurationMin?: number
+    reassigned?: { reservationId: string; fromTableId: string; toTableId: string }[]
+  } | null>(null)
+  const [acceptedDuration, setAcceptedDuration] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const hours = useMemo(() => {
@@ -57,6 +64,7 @@ export function ReservationSheet({
     setCustomerPhone('')
     setError(null)
     setAvail(null)
+    setAcceptedDuration(null)
     const preferred = initialStartTime && timeChips.includes(initialStartTime) ? initialStartTime : null
     setStartTime(preferred || (timeChips.includes('19:00') ? '19:00' : timeChips[0] || '19:00'))
   }, [open, date, timeChips, initialStartTime])
@@ -66,8 +74,9 @@ export function ReservationSheet({
     let cancelled = false
     setChecking(true)
     setError(null)
+    setAcceptedDuration(null)
     const t = window.setTimeout(() => {
-      checkAvailability({ date, startTime, partySize })
+      checkAvailability({ date, startTime, partySize, tableId: initialTableId })
         .then((res) => {
           if (!cancelled) setAvail(res)
         })
@@ -85,7 +94,7 @@ export function ReservationSheet({
       cancelled = true
       window.clearTimeout(t)
     }
-  }, [open, date, startTime, partySize])
+  }, [open, date, startTime, partySize, initialTableId])
 
   if (!open) return null
 
@@ -94,7 +103,7 @@ export function ReservationSheet({
     !!startTime &&
     partySize >= 1 &&
     partySize <= 6 &&
-    avail?.status === 'available' &&
+    (avail?.status === 'available' || (avail?.status === 'short_stay_available' && acceptedDuration != null)) &&
     !saving
 
   async function onSubmit() {
@@ -109,6 +118,7 @@ export function ReservationSheet({
         customerName: customerName.trim(),
         customerPhone: customerPhone.trim() || undefined,
         tableId: initialTableId,
+        durationMin: acceptedDuration ?? undefined,
       })
       if (res.status !== 'confirmed') {
         setError(statusMessage(res.status, res.reason))
@@ -220,9 +230,20 @@ export function ReservationSheet({
             {checking
               ? '空席を確認しています…'
               : avail?.status === 'available'
-                ? `空いています（${avail.endTime || ''}まで・卓 ${avail.tableId || '自動'}）`
-                : statusMessage(avail?.status, avail?.reason)}
+                ? availableMessage(avail, store)
+                : avail?.status === 'short_stay_available'
+                  ? shortStayMessage(avail, acceptedDuration)
+                  : statusMessage(avail?.status, avail?.reason)}
           </div>
+          {avail?.status === 'short_stay_available' && acceptedDuration == null ? (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setAcceptedDuration(avail.durationMin ?? null)}
+            >
+              {avail.durationMin || ''}分の利用で予約する
+            </button>
+          ) : null}
         </div>
         <div className="sheet-foot">
           <button type="button" className="btn btn-ghost" onClick={onClose}>
@@ -237,12 +258,41 @@ export function ReservationSheet({
   )
 }
 
+function tableLabel(store: Store | null, tableId?: string): string {
+  if (!tableId) return '自動'
+  return store?.tables.find((t) => t.tableId === tableId)?.label || tableId
+}
+
+function availableMessage(
+  avail: { endTime?: string; tableId?: string; reassigned?: { fromTableId: string; toTableId: string }[] },
+  store: Store | null,
+): string {
+  const moved = avail.reassigned?.length
+    ? `。先の予約${avail.reassigned.length}件の卓を入れ替えます`
+    : ''
+  return `空いています（${avail.endTime || ''}まで・卓 ${tableLabel(store, avail.tableId)}）${moved}`
+}
+
+function shortStayMessage(
+  avail: { endTime?: string; durationMin?: number; standardDurationMin?: number },
+  acceptedDuration: number | null,
+): string {
+  if (acceptedDuration != null) {
+    return `${acceptedDuration}分（${avail.endTime || ''}まで）で予約します`
+  }
+  return `標準の${avail.standardDurationMin || ''}分では満席です。${avail.durationMin || ''}分（${avail.endTime || ''}まで）なら取れます`
+}
+
 function statusMessage(status?: string, reason?: string): string {
   switch (status) {
     case 'available':
       return '空いています'
+    case 'short_stay_available':
+      return '短い利用時間なら空いています'
     case 'full':
-      return 'この時間は満席です。別の時刻を選んでください'
+      return reason === 'pacing_limit'
+        ? 'この時間帯の予約上限に達しています。別の時刻を選んでください'
+        : 'この時間は満席です。別の時刻を選んでください'
     case 'closed':
       return '定休日です'
     case 'outside_hours':

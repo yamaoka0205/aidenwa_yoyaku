@@ -56,12 +56,25 @@ def handler(event: dict[str, Any] | None = None, context: Any = None) -> dict[st
         except (TypeError, ValueError):
             return response(400, {"status": "invalid_request", "reason": "invalid_party_size"})
 
+        duration_min = data.get("durationMin")
+        duration_i = None
+        if duration_min not in (None, ""):
+            try:
+                duration_i = int(duration_min)
+            except (TypeError, ValueError):
+                return response(400, {"status": "invalid_request", "reason": "invalid_duration"})
+
+        # Logged-in staff may use walk-in tables and ignore the phone pacing cap.
+        source = "manual" if is_http else str(data.get("source") or "ai_phone")
         result = check_availability(
             store,
             tenant_id=str(tenant_id),
             date_s=str(date_s),
             start_time_s=str(start_time),
             party_size=party_size_i,
+            duration_min=duration_i,
+            source=source,
+            preferred_table_id=data.get("tableId"),
         )
         payload = result.to_dict()
         http = 200

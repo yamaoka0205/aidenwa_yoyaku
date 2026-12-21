@@ -7,6 +7,7 @@ from typing import Any
 
 from booking.db import BookingStore
 from booking.faq import list_faqs
+from booking.policy import ALLOWED_MIN_DURATIONS, public_policy
 from booking.timeutil import DOW_KEYS
 
 
@@ -87,6 +88,7 @@ def get_store(store: BookingStore, tenant_id: str) -> dict[str, Any]:
         "reservationSlotMin": int(profile.get("reservationSlotMin", 15)),
         "inboundId": profile.get("inboundId", ""),
         "transferPhoneNumber": profile.get("transferPhoneNumber", ""),
+        **public_policy(profile, tables),
         "hours": hours,
         "tables": tables,
         "faqs": faqs,
@@ -102,6 +104,10 @@ def update_store(
     hours: list[dict] | None = None,
     faqs: list[dict] | None = None,
     tables: list[dict] | None = None,
+    walk_in_reserve_tables: int | None = None,
+    max_starts_per_30_min: int | None = None,
+    short_stay_enabled: bool | None = None,
+    min_duration_min: int | None = None,
 ) -> dict[str, Any]:
     profile = store.get_profile(tenant_id)
     if not profile:
@@ -119,6 +125,41 @@ def update_store(
                 "reason": "invalid_duration",
             }
         profile["standardDurationMin"] = duration
+    if walk_in_reserve_tables is not None:
+        reserve = int(walk_in_reserve_tables)
+        table_count = len(
+            [t for t in (tables if tables is not None else store.list_tables(tenant_id)) if t.get("active", True)]
+        )
+        if reserve < 0 or reserve > table_count:
+            return {
+                "status": "invalid_request",
+                "tenantId": tenant_id,
+                "reason": "invalid_walk_in_reserve",
+            }
+        profile["walkInReserveTables"] = reserve
+    if max_starts_per_30_min is not None:
+        cap = int(max_starts_per_30_min)
+        if cap < 0 or cap > 40:
+            return {
+                "status": "invalid_request",
+                "tenantId": tenant_id,
+                "reason": "invalid_pacing_limit",
+            }
+        profile["maxStartsPer30Min"] = cap
+    if short_stay_enabled is not None:
+        profile["shortStayEnabled"] = bool(short_stay_enabled)
+    if min_duration_min is not None:
+        minimum = int(min_duration_min)
+        standard = int(profile.get("standardDurationMin", 120))
+        if minimum not in ALLOWED_MIN_DURATIONS or minimum >= standard:
+            return {
+                "status": "invalid_request",
+                "tenantId": tenant_id,
+                "reason": "invalid_min_duration",
+            }
+        profile["minDurationMin"] = minimum
+    elif int(profile.get("minDurationMin") or 0) >= int(profile.get("standardDurationMin", 120)):
+        profile["minDurationMin"] = 45 if int(profile.get("standardDurationMin", 120)) > 45 else 30
     profile["updatedAt"] = now
     store.put_item(profile)
 
