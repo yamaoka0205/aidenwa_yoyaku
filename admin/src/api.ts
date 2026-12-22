@@ -40,14 +40,27 @@ async function post<T>(
     const token = getStoredToken()
     if (token) headers.authorization = `Bearer ${token}`
   }
-  const res = await fetch(`${baseUrl()}${path}`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(body),
-  })
-  const data = (await res.json()) as T & { status?: string; reason?: string }
+  let res: Response
+  try {
+    res = await fetch(`${baseUrl()}${path}`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+    })
+  } catch {
+    throw new Error('api_unreachable')
+  }
+  const text = await res.text()
+  let data = {} as T & { status?: string; reason?: string }
+  if (text) {
+    try {
+      data = JSON.parse(text) as T & { status?: string; reason?: string }
+    } catch {
+      throw new Error('api_unreachable')
+    }
+  }
   if (!res.ok) {
-    const reason = data?.reason || data?.status || res.statusText
+    const reason = data?.reason || data?.status || res.statusText || 'api_unreachable'
     throw new Error(String(reason))
   }
   return data

@@ -29,12 +29,11 @@ Node.js は **20.19 以上、または 22.12 以上** が必要です。20.17 �
 ```bash
 node -v
 cd admin
-cp .env.example .env.local
-# .env.local の VITE_API_BASE_URL に API Gateway の base URL を入れる
-# （scripts/deploy_api.py 実行後の build/api_endpoints.json の baseUrl）
 npm install
 npm run dev
 ```
+
+開発サーバーは、`.env.local` が無いとき本番 API へつなぎます。別の API を使うときだけ `.env.local` を作り、`VITE_API_BASE_URL` に base URL を入れます。末尾のスラッシュは付けません。
 
 ### Windows で Node.js を入れ直す
 
@@ -52,7 +51,7 @@ npm run dev
 `nvm-windows` を使う場合は、`admin` で `nvm install 22` のあと `nvm use 22` を実行します。
 
 ブラウザで `http://localhost:5173` を開く。  
-開発時は `/api/*` を Vite が `VITE_API_BASE_URL` へプロキシします。
+開発時は `/api/*` を Vite が API へプロキシします。
 
 ## 必要な API
 
