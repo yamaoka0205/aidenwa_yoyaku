@@ -58,6 +58,14 @@ def handler(event: dict[str, Any] | None = None, context: Any = None) -> dict[st
         except (TypeError, ValueError):
             return response(400, {"status": "invalid_request", "reason": "invalid_party_size"})
 
+        duration_min = data.get("durationMin")
+        duration_i = None
+        if duration_min not in (None, ""):
+            try:
+                duration_i = int(duration_min)
+            except (TypeError, ValueError):
+                return response(400, {"status": "invalid_request", "reason": "invalid_duration"})
+
         result = confirm_reservation(
             store,
             tenant_id=str(tenant_id),
@@ -69,6 +77,7 @@ def handler(event: dict[str, Any] | None = None, context: Any = None) -> dict[st
             source=source,
             call_id=data.get("callId"),
             preferred_table_id=data.get("tableId"),
+            duration_min=duration_i,
         )
         payload = result.to_dict()
         http = 200
@@ -78,7 +87,7 @@ def handler(event: dict[str, Any] | None = None, context: Any = None) -> dict[st
             http = 400
         elif result.status == "not_found":
             http = 404
-        elif result.status == "full":
+        elif result.status in {"full", "short_stay_available"}:
             http = 409
         return response(http, payload)
     except Exception as exc:  # noqa: BLE001

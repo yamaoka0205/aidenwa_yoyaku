@@ -4,7 +4,7 @@
 Creates:
   - PROFILE + INBOUND# (same transaction, condition attribute_not_exists)
   - HOURS#mon..sun
-  - TABLE# (AI予約枠: 4人用4卓 + 6人用2卓、当日客用: 4人用2卓)
+  - TABLE# (4人用6卓 + 6人用2卓。電話予約は当日客用に2卓分を残す)
 
 Usage:
   python3 scripts/seed_demo_store.py
@@ -52,8 +52,8 @@ TABLES = [
     {"tableId": "T4-04", "capacity": 4, "label": "4人用D", "aiBookable": True, "sortOrder": 4},
     {"tableId": "T6-01", "capacity": 6, "label": "6人用A", "aiBookable": True, "sortOrder": 5},
     {"tableId": "T6-02", "capacity": 6, "label": "6人用B", "aiBookable": True, "sortOrder": 6},
-    {"tableId": "T4-05", "capacity": 4, "label": "4人用E（当日客用）", "aiBookable": False, "sortOrder": 7},
-    {"tableId": "T4-06", "capacity": 4, "label": "4人用F（当日客用）", "aiBookable": False, "sortOrder": 8},
+    {"tableId": "T4-05", "capacity": 4, "label": "4人用E", "aiBookable": True, "sortOrder": 7},
+    {"tableId": "T4-06", "capacity": 4, "label": "4人用F", "aiBookable": True, "sortOrder": 8},
 ]
 
 
@@ -100,6 +100,10 @@ def put_profile_and_inbound(client, table_name: str, transfer_phone: str | None,
         "inboundId": INBOUND_ID,
         "standardDurationMin": STANDARD_DURATION_MIN,
         "reservationSlotMin": RESERVATION_SLOT_MIN,
+        "walkInReserveTables": 2,
+        "maxStartsPer30Min": 0,
+        "shortStayEnabled": True,
+        "minDurationMin": 45,
         "timezone": TIMEZONE,
         "createdAt": now,
         "updatedAt": now,
@@ -244,9 +248,7 @@ def put_tables(table, now: str) -> None:
                     "updatedAt": now,
                 }
             )
-    ai = sum(1 for t in TABLES if t["aiBookable"])
-    walk = len(TABLES) - ai
-    print(f"Upserted TABLE ({ai} AI + {walk} walk-in)")
+    print(f"Upserted TABLE ({len(TABLES)} tables, walk-in reserve 2)")
 
 
 FAQS = [

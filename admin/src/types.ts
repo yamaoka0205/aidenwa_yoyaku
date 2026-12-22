@@ -47,6 +47,10 @@ export type Store = {
   timezone: string
   standardDurationMin: number
   reservationSlotMin: number
+  walkInReserveTables: number
+  maxStartsPer30Min: number
+  shortStayEnabled: boolean
+  minDurationMin: number
   inboundId?: string
   transferPhoneNumber?: string
   hours: StoreHours[]

@@ -121,7 +121,7 @@ export function TimelineLedger({
             <TimelineRow
               key={table.tableId}
               title={table.label}
-              subtitle={`${table.capacity}名${table.aiBookable ? '' : ' · 当日客用'}`}
+              subtitle={`${table.capacity}名`}
               reservations={reservations.filter((r) => r.tableId === table.tableId)}
               startMin={startMin}
               endMin={endMin}
