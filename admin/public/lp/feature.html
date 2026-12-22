@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=index.html#feature">
-<link rel="canonical" href="index.html#feature">
-<title>よやく台帳</title>
-<script>location.replace('index.html#feature')</script>
+<html lang="ja"><head><meta charset="utf-8"><title>よやく台帳</title>
+<script>
+(function () {
+  var fallback = "#feature";
+  var h = location.hash || fallback;
+  location.replace("/" + h);
+})();
+</script>
+<meta http-equiv="refresh" content="0;url=/#feature">
 </head>
-<body><p><a href="index.html#feature">トップのfeatureへ移動します</a></p></body>
-</html>
+<body><p><a href="/#feature">トップへ</a></p></body></html>

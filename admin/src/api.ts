@@ -1,4 +1,4 @@
-import type { ListReservationsResponse, Store, StoreFaq, StoreHours } from './types'
+import type { CallRecord, ListReservationsResponse, Store, StoreFaq, StoreHours, StoreTable } from './types'
 import { PRODUCTION_API_BASE } from './deployConfig'
 
 const TOKEN_KEY = 'bookingapp.accessToken'
@@ -82,8 +82,16 @@ export function updateStore(input: {
   standardDurationMin?: number
   hours?: StoreHours[]
   faqs?: StoreFaq[]
+  tables?: StoreTable[]
 }) {
   return post<Store>('/store/update', { ...input })
+}
+
+export function listCalls(limit = 50) {
+  return post<{ status: string; tenantId: string; count: number; calls: CallRecord[] }>(
+    '/calls/list',
+    { limit },
+  )
 }
 
 export function checkAvailability(input: {
@@ -110,6 +118,7 @@ export function confirmReservation(input: {
   partySize: number
   customerName: string
   customerPhone?: string
+  tableId?: string
 }) {
   return post<{
     status: string
@@ -123,6 +132,7 @@ export function confirmReservation(input: {
     partySize: input.partySize,
     customerName: input.customerName,
     customerPhone: input.customerPhone || undefined,
+    tableId: input.tableId || undefined,
     source: 'manual',
   })
 }

@@ -68,6 +68,8 @@ def create_application(
             ("storeName", store_name),
             ("contactName", contact_name),
             ("contactEmail", contact_email),
+            ("contactPhone", contact_phone),
+            ("address", address),
         )
         if not v
     ]
@@ -170,6 +172,7 @@ def _seed_tenant_basics(
     address: str = "",
     latitude: str = "",
     longitude: str = "",
+    phone_number: str = "",
 ) -> None:
     profile: dict[str, Any] = {
             "PK": f"TENANT#{tenant_id}",
@@ -189,6 +192,8 @@ def _seed_tenant_basics(
     if latitude and longitude:
         profile["latitude"] = latitude
         profile["longitude"] = longitude
+    if phone_number:
+        profile["phoneNumber"] = phone_number
     store.put_item(profile)
     for dow in DOW_KEYS:
         closed = dow == "sun"
@@ -279,6 +284,7 @@ def review_application(
         address=str(item.get("address") or ""),
         latitude=str(item.get("latitude") or ""),
         longitude=str(item.get("longitude") or ""),
+        phone_number=str(item.get("contactPhone") or ""),
     )
 
     user_id = (provision_user or {}).get("userId")

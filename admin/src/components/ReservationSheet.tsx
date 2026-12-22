@@ -7,11 +7,21 @@ type Props = {
   open: boolean
   date: string
   store: Store | null
+  initialStartTime?: string
+  initialTableId?: string
   onClose: () => void
   onCreated: (summary: string) => void
 }
 
-export function ReservationSheet({ open, date, store, onClose, onCreated }: Props) {
+export function ReservationSheet({
+  open,
+  date,
+  store,
+  initialStartTime,
+  initialTableId,
+  onClose,
+  onCreated,
+}: Props) {
   const [partySize, setPartySize] = useState(2)
   const [startTime, setStartTime] = useState('19:00')
   const [customerName, setCustomerName] = useState('')
@@ -47,8 +57,9 @@ export function ReservationSheet({ open, date, store, onClose, onCreated }: Prop
     setCustomerPhone('')
     setError(null)
     setAvail(null)
-    setStartTime(timeChips.includes('19:00') ? '19:00' : timeChips[0] || '19:00')
-  }, [open, date, timeChips])
+    const preferred = initialStartTime && timeChips.includes(initialStartTime) ? initialStartTime : null
+    setStartTime(preferred || (timeChips.includes('19:00') ? '19:00' : timeChips[0] || '19:00'))
+  }, [open, date, timeChips, initialStartTime])
 
   useEffect(() => {
     if (!open || !startTime || !partySize) return
@@ -97,6 +108,7 @@ export function ReservationSheet({ open, date, store, onClose, onCreated }: Prop
         partySize,
         customerName: customerName.trim(),
         customerPhone: customerPhone.trim() || undefined,
+        tableId: initialTableId,
       })
       if (res.status !== 'confirmed') {
         setError(statusMessage(res.status, res.reason))
@@ -147,6 +159,12 @@ export function ReservationSheet({ open, date, store, onClose, onCreated }: Prop
             <p className="hint" style={{ marginTop: 8 }}>
               7名以上は電話でスタッフ対応（AI予約対象外）
             </p>
+            {initialTableId ? (
+              <p className="hint" style={{ marginTop: 8 }}>
+                卓:{' '}
+                {store?.tables.find((t) => t.tableId === initialTableId)?.label || initialTableId}
+              </p>
+            ) : null}
           </div>
 
           <div className="field">

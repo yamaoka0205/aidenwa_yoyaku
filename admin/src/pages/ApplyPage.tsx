@@ -52,7 +52,7 @@ export function ApplyPage() {
       <section className="pub-hero">
         <p className="pub-kicker">Apply</p>
         <h1>よやく台帳を無料で申し込む</h1>
-        <p>店舗名・担当者・メールと住所を送るだけで申し込めます。カード登録は不要です。</p>
+        <p>店舗名・担当者・メール・店舗の電話番号と住所を送るだけで申し込めます。カード登録は不要です。</p>
       </section>
 
       <main className="pub-main">
@@ -135,13 +135,15 @@ export function ApplyPage() {
               />
             </div>
             <div className="field">
-              <label htmlFor="contactPhone">電話番号（任意）</label>
+              <label htmlFor="contactPhone">店舗の電話番号</label>
               <input
                 id="contactPhone"
                 type="tel"
                 value={contactPhone}
                 onChange={(e) => setContactPhone(e.target.value)}
+                required
                 autoComplete="tel"
+                placeholder="03-1234-5678"
               />
             </div>
             <div className="field">
