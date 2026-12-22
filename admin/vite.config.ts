@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { PRODUCTION_API_BASE } from './src/deployConfig.js'
 
 /** /lp/* は public 配下の静的ファイル専用。未配置時に SPA の index.html を返さない */
 function lpStaticGuard(): Plugin {
@@ -47,7 +48,7 @@ function lpStaticGuard(): Plugin {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const target = env.VITE_API_BASE_URL || env.BOOKING_API_BASE_URL
+  const target = env.VITE_API_BASE_URL || env.BOOKING_API_BASE_URL || PRODUCTION_API_BASE
   return {
     plugins: [react(), lpStaticGuard()],
     server: {
