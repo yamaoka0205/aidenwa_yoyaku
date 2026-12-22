@@ -1,0 +1,819 @@
+# Studio.Business ファーストビュー「Mac枠内の動画」挙動 詳細仕様書
+
+> 対象：**参考元の本番サイト** https://studio.design/ja/business の最初の画面（ヒーロー）にある、MacBook風フレームの画面部分で流れている動画と、その再生／停止ボタン。
+> 本書の内容はすべて **本番サイトを直接開いて取得・操作した結果** です。過去に作成したモック（repro-full / repro-mobile-full など）は一切参照していません。
+
+---
+
+## 目次
+
+- [0. 全体概要](#0-全体概要)
+  - [0.1 検証条件](#01-検証条件)
+  - [0.2 先に押さえる要点（サマリー）](#02-先に押さえる要点サマリー)
+- [1. DOM構造とHTML属性](#1-dom構造とhtml属性)
+  - [1.1 ヒーロー内の動画は4つある（表示されるのは画面幅ごとに1つ）](#11-ヒーロー内の動画は4つある表示されるのは画面幅ごとに1つ)
+  - [1.2 PC用ヒーローのDOM（幅769px以上で表示）](#12-pc用ヒーローのdom幅769px以上で表示)
+  - [1.3 スマホ・タブレット用ヒーローのDOM（幅768px以下で表示）](#13-スマホタブレット用ヒーローのdom幅768px以下で表示)
+  - [1.4 要素ごとの属性一覧](#14-要素ごとの属性一覧)
+  - [1.5 `<video>` の属性とJSプロパティ](#15-video-の属性とjsプロパティ)
+- [2. 動画ファイル・アセット仕様](#2-動画ファイルアセット仕様)
+  - [2.1 動画ファイル](#21-動画ファイル)
+  - [2.2 Macフレーム画像](#22-macフレーム画像)
+  - [2.3 アイコンフォント](#23-アイコンフォント)
+- [3. Macフレームと動画・ボタンのレイアウト＆CSS詳細](#3-macフレームと動画ボタンのレイアウトcss詳細)
+  - [3.1 重なり順（レイヤー）](#31-重なり順レイヤー)
+  - [3.2 フレームに対する動画の位置合わせ](#32-フレームに対する動画の位置合わせ)
+  - [3.3 再生／停止ボタンの見た目](#33-再生停止ボタンの見た目)
+  - [3.4 ブレークポイントと表示切り替え](#34-ブレークポイントと表示切り替え)
+  - [3.5 画面幅ごとの実測値](#35-画面幅ごとの実測値)
+  - [3.6 PC（1440px）とスマホ（393px）の比較表](#36-pc1440pxとスマホ393pxの比較表)
+  - [3.7 関係するCSSルール原文](#37-関係するcssルール原文)
+- [4. 再生・停止および全インタラクション挙動](#4-再生停止および全インタラクション挙動)
+  - [4.1 初期ロード時](#41-初期ロード時)
+  - [4.2 ボタンのクリック（タップ）](#42-ボタンのクリックタップ)
+  - [4.3 連打・ダブルクリック](#43-連打ダブルクリック)
+  - [4.4 クリック判定範囲（どこを押すと止まるか）](#44-クリック判定範囲どこを押すと止まるか)
+  - [4.5 ホバー・押下中（PC）](#45-ホバー押下中pc)
+  - [4.6 キーボード操作・フォーカス](#46-キーボード操作フォーカス)
+  - [4.7 右クリック・中クリック・ドラッグ・選択](#47-右クリック中クリックドラッグ選択)
+  - [4.8 ループ（動画の末尾）](#48-ループ動画の末尾)
+  - [4.9 スクロールで画面外に出たとき](#49-スクロールで画面外に出たとき)
+  - [4.10 タブの非表示](#410-タブの非表示)
+  - [4.11 画面幅を変えてPC用⇄スマホ用が切り替わるとき](#411-画面幅を変えてpc用スマホ用が切り替わるとき)
+  - [4.12 視差効果を減らす設定（prefers-reduced-motion）](#412-視差効果を減らす設定prefers-reduced-motion)
+- [5. 状態遷移表＆イベントフロー](#5-状態遷移表イベントフロー)
+- [6. JavaScript実装・イベントリスナー解析](#6-javascript実装イベントリスナー解析)
+  - [6.1 CDPで取得したイベントリスナー](#61-cdpで取得したイベントリスナー)
+  - [6.2 `<sd-video>` の実装（本番のインラインスクリプトより）](#62-sd-video-の実装本番のインラインスクリプトより)
+  - [6.3 `<sd-video-player>` の実装](#63-sd-video-player-の実装)
+  - [6.4 アイコン切り替えのCSS](#64-アイコン切り替えのcss)
+- [7. そのまま再現するための実装チェックリスト](#7-そのまま再現するための実装チェックリスト)
+- [付録A. 検証できなかった項目・注意点](#付録a-検証できなかった項目注意点)
+
+---
+
+## 0. 全体概要
+
+### 0.1 検証条件
+
+| 項目 | 内容 |
+|---|---|
+| 対象URL | https://studio.design/ja/business （本番） |
+| 検証日時 | 2026-12-22 03:55〜04:16（日本時間） |
+| ブラウザ | Google Chrome 157.0.8103.78（ヘッドレス）を playwright-core で操作 |
+| 画面サイズ | PC：1440×900（マウス操作）／スマホ：393×852（タッチ操作・モバイルエミュレーション）。加えて 1920 / 1281 / 1280 / 1024 / 769 / 768 / 600 / 481 / 480 / 361 / 360 / 320 px でも計測 |
+| 調査方法 | DOM・computed style・CSSルールの抽出、CDP `DOMDebugger.getEventListeners`、本番HTMLに埋め込まれたスクリプトの読解、実際のクリック／タップ／キー入力／スクロール、動画ファイルの取得と ffprobe 解析、curl によるHTTPヘッダー確認 |
+| 言語設定 | ja-JP |
+
+### 0.2 先に押さえる要点（サマリー）
+
+1. **動画は Studio 独自のカスタム要素 `<sd-video-player>` ＞ `<sd-video>` ＞ `<video>` と、その隣の `<button>` でできている。** Macフレームは画像（拡張子は `.png` だが、縮小版は WebP）で、その上に動画が重なっている。
+2. **PC用とスマホ用で、Mac・動画・ボタンのセットが別々にDOMに存在する。** 769px以上ではPC用（ボタンは**左下**、24px）、768px以下ではスマホ用（ボタンは**右下**、18px）が表示される。動画ファイルは共通。
+3. **自動再生はページの `load` 完了後**に始まる。それまでは画面部分が黒いままで、ボタンには ▶（再生アイコン）が出ている。読み込みが始まると ❚❚（一時停止アイコン）に変わる。
+4. **止めたり再開したりできるのはボタンだけ。** 動画本体・Macフレーム・余白をクリック／タップしても何も起きない（スマホで動画をタップしても止まらない）。
+5. 一時停止すると**その位置で止まり、再開すると続きから**再生される（先頭には戻らない）。
+6. **キーボードでは Enter で切り替えできるが、Space では切り替わらない**（Space の既定動作が止められているため）。
+7. ループ時は末尾から **0秒** に戻る（`ended` は発生せず、ボタンの表示も変わらない）。映像は最後に白へフェードアウトし、最初も白から始まるので、つなぎ目が目立たない。
+8. **画面外にスクロールしても止まらない。** 手動で止めた状態もスクロールでは変わらない。
+9. ボタンにマウスを乗せると、背景が白 → `#e9e8e6` に **0.3秒** かけて変わる。大きさ・透明度・影は変わらない。
+10. ボタンは常に表示されている（ホバーで出てくる／消えるといった動きはない）。
+
+---
+
+## 1. DOM構造とHTML属性
+
+### 1.1 ヒーロー内の動画は4つある（表示されるのは画面幅ごとに1つ）
+
+本番ページの `<video>` は全部で4つあり、すべて同じ mp4 を指しています。
+
+| # | 要素 | 親のフレーム | 再生ボタン | 1440pxでの状態 | 393pxでの状態 |
+|---|---|---|---|---|---|
+| 1 | `sd-video._c536` | 非表示の `._c61` 内 | なし | 非表示（`._c61` が `display:none`） | 非表示 |
+| 2 | `sd-video._c694` | 非表示の `._c61` 内 | なし | 非表示 | 非表示 |
+| 3 | `sd-video._c702`（`sd-video-player._c701` 内） | `._c698` | あり（`button._c77`） | 非表示（`._c698` が `display:none`） | **表示・再生中** |
+| 4 | `sd-video._c720`（`sd-video-player._c719` 内） | `._c716` | あり（`button._c93`） | **表示・再生中** | 非表示（`._c716` が `display:none`） |
+
+- `main` の1番目の子 `._c61` は、`_p8`（`display:none`）により**どの画面幅でも表示されないヒーローの複製**です。ここにある動画（#1・#2）には再生ボタンがありません。
+- 実際に見えているヒーローは `main` の2番目の子 `._c75` で、この中に **PC用（#4）** と **スマホ・タブレット用（#3）** の2セットが入っています。
+- 表示されていない動画は `src` が設定されず（遅延読み込み前の状態）、ずっと停止したままです。
+
+### 1.2 PC用ヒーローのDOM（幅769px以上で表示）
+
+実行後（JSでカスタム要素が動いた後）のDOMです。
+
+```html
+<div class="box image image--horizontal _c75 _pb _p11 _p2h _p2y _p7u _pa…" style="--img-origin:url(…背景画像…)">
+  <span class="image__bg-container" aria-hidden="true">…</span>
+  <!-- 左カラム（見出し・ボタン類）は省略 -->
+  <div class="box _c716 _pb _p1h _p4t _p7q _p8b _p9s _p9t _pac _par _pb0 _pb3 _pcu _pda">
+    <img class="img _c717 _pg _p11 _p86 _pad _par _pce"
+         src="https://storage.googleapis.com/studio-design-asset-files/projects/V5a74Ny3WR/s-2078x1465_v-frms_webp_de2f0c08-f1ca-4ec8-b696-894f7769daee_middle.webp"
+         data-sd-img-src="https://storage.googleapis.com/studio-design-asset-files/projects/V5a74Ny3WR/s-2078x1465_v-frms_webp_de2f0c08-f1ca-4ec8-b696-894f7769daee.png"
+         alt="" fetchpriority="high">
+    <noscript><img class="img _c717 …" src="…_small.webp" alt="" width="2078" height="1465" loading="lazy"></noscript>
+    <div class="box _c718 _pl _px _p4t _p5j _p5n _p5o _p7q _pb3">
+      <sd-video-player class="box _c719 _pg _p19 _p31" is-playing="">
+        <sd-video class="video _c720 _pg _pv _p31"
+                  src="https://storage.googleapis.com/studio-design-asset-files/projects/V5a74Ny3WR/s-1654x1080_a39da3a6-c6ac-4db1-a083-24365b0ec638.mp4#t=0.01"
+                  muted="" loop="" autoplay="" playsinline="">
+          <video loop="" autoplay="" playsinline=""
+                 src="https://storage.googleapis.com/studio-design-asset-files/projects/V5a74Ny3WR/s-1654x1080_a39da3a6-c6ac-4db1-a083-24365b0ec638.mp4#t=0.01"></video>
+        </sd-video>
+        <button class="box _c93 _pf _p1i _p32 _p5n _p7v" aria-label="Pause">
+          <div class="box _c721 _px" slot="play">
+            <span class="icon _c722 material-icons _p5s _p6d" aria-hidden="true">play_arrow</span>
+          </div>
+          <div class="box _c723 _px" slot="pause">
+            <span class="icon _c724 material-icons _p5s _p6d" aria-hidden="true">pause</span>
+          </div>
+        </button>
+      </sd-video-player>
+    </div>
+  </div>
+</div>
+```
+
+サーバーが返したHTML（JS実行前）では、`<sd-video>` の中は空で `<video>` はまだありません。`<sd-video-player>` に `is-playing` はなく、`<button>` に `aria-label` もありません。これらはすべてJSが後から付けます。
+
+```html
+<sd-video-player class="box _c719 _pg _p19 _p31"><sd-video class="video _c720 _pg _pv _p31" src="https://storage.googleapis.com/studio-design-asset-files/projects/V5a74Ny3WR/s-1654x1080_a39da3a6-c6ac-4db1-a083-24365b0ec638.mp4#t=0.01" muted loop autoplay playsinline></sd-video><button class="box _c93 _pf _p1i _p32 _p5n _p7v"><div class="box _c721 _px" slot="play"><span class="icon _c722 material-icons _p5s _p6d" aria-hidden="true">play_arrow</span></div><div class="box _c723 _px" slot="pause"><span class="icon _c724 material-icons _p5s _p6d" aria-hidden="true">pause</span></div></button></sd-video-player>
+```
+
+### 1.3 スマホ・タブレット用ヒーローのDOM（幅768px以下で表示）
+
+```html
+<div class="box _c698 _p8 _pb _p18 _p4r _p4t _p7q _p9r _par _pb1 _pb3 _pce _pcv _pdb">
+  <img class="img _c699 _pg _p11 _p86"
+       src="https://storage.googleapis.com/studio-design-asset-files/projects/V5a74Ny3WR/s-2078x1465_v-frms_webp_de2f0c08-f1ca-4ec8-b696-894f7769daee_small.webp"
+       data-sd-img-src="https://storage.googleapis.com/studio-design-asset-files/projects/V5a74Ny3WR/s-2078x1465_v-frms_webp_de2f0c08-f1ca-4ec8-b696-894f7769daee.png"
+       alt="" fetchpriority="high">
+  <noscript><img class="img _c699 …" src="…_small.webp" alt="" width="2078" height="1465" loading="lazy"></noscript>
+  <div class="box _c700 _pl _px _p4t _p5j _p5n _p5o _p7q">
+    <sd-video-player class="box _c701 _pg _p19 _p31" is-playing="">
+      <sd-video class="video _c702 _pg _pv _p31"
+                src="https://storage.googleapis.com/studio-design-asset-files/projects/V5a74Ny3WR/s-1654x1080_a39da3a6-c6ac-4db1-a083-24365b0ec638.mp4#t=0.01"
+                muted="" loop="" autoplay="" playsinline="">
+        <video loop="" autoplay="" playsinline=""
+               src="https://storage.googleapis.com/studio-design-asset-files/projects/V5a74Ny3WR/s-1654x1080_a39da3a6-c6ac-4db1-a083-24365b0ec638.mp4#t=0.01"></video>
+      </sd-video>
+      <button class="box _c77 _pf _p1i _p32 _p5n _p7v _par" aria-label="Pause">
+        <div class="box _c703 _px" slot="play">
+          <span class="icon _c704 material-icons _p5s _p6d _paw" aria-hidden="true">play_arrow</span>
+        </div>
+        <div class="box _c705 _px" slot="pause">
+          <span class="icon _c706 material-icons _p5s _p6d _paw" aria-hidden="true">pause</span>
+        </div>
+      </button>
+    </sd-video-player>
+  </div>
+</div>
+```
+
+PC用との違いは、クラス名と、スマホ用ボタンに `_par`（flex指定）と、アイコンに `_paw`（font-size: 8px）が付いている点だけです。構造は同じです。
+
+### 1.4 要素ごとの属性一覧
+
+| 要素 | 属性 | 値・意味 |
+|---|---|---|
+| Macフレーム `img` | `class` | PC `img _c717 _pg _p11 _p86 _pad _par _pce` ／ SP `img _c699 _pg _p11 _p86` |
+|  | `src` | 画面幅に応じた縮小版（`_middle.webp` / `_small.webp` など）。Studioの画像遅延読み込みで差し替わる |
+|  | `data-sd-img-src` | 元画像 `…de2f0c08-….png` |
+|  | `alt` | `""`（空） |
+|  | `fetchpriority` | `high` |
+| 重ね用ラッパー `div` | `class` | PC `box _c718 _pl _px _p4t _p5j _p5n _p5o _p7q _pb3` ／ SP `box _c700 _pl _px _p4t _p5j _p5n _p5o _p7q` |
+| `sd-video-player` | `class` | PC `box _c719 _pg _p19 _p31` ／ SP `box _c701 _pg _p19 _p31` |
+|  | `is-playing` | 再生中だけ付く（値なし）。JSが付け外しする |
+| `sd-video` | `class` | PC `video _c720 _pg _pv _p31` ／ SP `video _c702 _pg _pv _p31` |
+|  | `src` | mp4 のURL + `#t=0.01` |
+|  | `muted` `loop` `autoplay` `playsinline` | すべて値なしの真偽属性 |
+|  | `click-to-play` / `click-target` / `controls` / `poster` | **なし**（動画本体クリックでの切り替えは無効） |
+| `button` | `class` | PC `box _c93 _pf _p1i _p32 _p5n _p7v` ／ SP `box _c77 _pf _p1i _p32 _p5n _p7v _par` |
+|  | `aria-label` | 再生中 `"Pause"` ／ 停止中 `"Play"`（JSが書き換える） |
+|  | `type` | 指定なし → 既定の `submit`（フォームの外にあるので影響なし） |
+|  | `tabindex` | 指定なし → 既定で Tab 移動の対象 |
+|  | `role` / `aria-pressed` / `title` / `disabled` | なし |
+| `div[slot=play]` / `div[slot=pause]` | `slot` | `"play"` / `"pause"`。表示切り替えに使われる |
+| `span.icon` | `class` | `icon _c72x material-icons …` |
+|  | `aria-hidden` | `"true"` |
+|  | テキスト | `play_arrow` / `pause`（Material Icons のリガチャ名。SVGではない） |
+| 共通 | `id` / `data-*`（上記以外） | なし |
+
+### 1.5 `<video>` の属性とJSプロパティ
+
+PC 1440px・再生中に取得した値です（スマホも同じ）。
+
+| 項目 | 値 | 備考 |
+|---|---|---|
+| `src` / `currentSrc` | `https://storage.googleapis.com/studio-design-asset-files/projects/V5a74Ny3WR/s-1654x1080_a39da3a6-c6ac-4db1-a083-24365b0ec638.mp4#t=0.01` | `#t=0.01` 付き。読み込み時に 0.01 秒へシークする（seeking → seeked を確認） |
+| HTML属性 | `loop="" autoplay="" playsinline="" src="…"` | `muted` 属性は `<video>` には**付いていない** |
+| `muted` | `true` | `<sd-video muted>` を見て、JSが `video.muted = true` を設定している |
+| `defaultMuted` | `false` | 属性がないため |
+| `autoplay` | `true` | |
+| `loop` | `true` | |
+| `playsInline` | `true` | |
+| `controls` | `false` | 標準コントロールは出ない |
+| `poster` | `""`（なし） | 読み込み前は黒画面 |
+| `preload` | `"metadata"`（既定値） | |
+| `disablePictureInPicture` | `false` | |
+| `disableRemotePlayback` | `false` | |
+| `crossOrigin` | `null` | |
+| `controlsList` | 空 | |
+| `readyState` | `4`（HAVE_ENOUGH_DATA） | 再生が安定した後 |
+| `networkState` | `1` | |
+| `playbackRate` / `defaultPlaybackRate` | `1` / `1` | |
+| `volume` | `1` | ミュートなので聞こえない |
+| `duration` | `17`（秒） | |
+| `videoWidth` × `videoHeight` | `1654` × `1080` | |
+| `<source>` 子要素 | なし | `src` 属性で直接指定 |
+| `textTracks` | なし | |
+| 読み込み前の一時属性 | `width="1654"` と `style="aspect-ratio: 1654 / 1080;"` | `sd-video` がファイル名の `s-1654x1080_` から寸法を読み取り、メタデータ取得まで場所を確保する。`loadedmetadata` で両方とも削除される |
+
+---
+
+## 2. 動画ファイル・アセット仕様
+
+### 2.1 動画ファイル
+
+URL：`https://storage.googleapis.com/studio-design-asset-files/projects/V5a74Ny3WR/s-1654x1080_a39da3a6-c6ac-4db1-a083-24365b0ec638.mp4`
+
+| 項目 | 値 |
+|---|---|
+| HTTPステータス | 200（Range指定時は 206） |
+| Content-Type | `video/mp4` |
+| Content-Length | `22363620`（約22.4MB） |
+| Cache-Control | `public, max-age=3600` |
+| Accept-Ranges | `bytes` |
+| Access-Control-Allow-Origin | `*` |
+| Last-Modified | Fri, 13 Mar 2026 08:18:42 GMT（= 2026-03-13 17:18 JST） |
+| ETag | `"dcaab5e1fd29db6d80d952ad1673f6fe"` |
+| 配信 | Google Cloud Storage（UploadServer） |
+| 形式 | MP4（major_brand `isom`） |
+| 映像コーデック | H.264 / AVC、High Profile、Level 4.2、yuv420p、プログレッシブ |
+| 解像度 | 1654 × 1080（アスペクト比 約1.5315 ＝ およそ 1.53:1） |
+| フレームレート | 60 fps（1020フレーム） |
+| 長さ | 17.000 秒 |
+| 映像ビットレート | 約 10.52 Mbps（全体 約 10.52 Mbps） |
+| 音声トラック | **なし**（映像のみ） |
+| キーフレーム | Iフレーム 9枚、Pフレーム 1011枚 |
+| 色 | bt709 |
+| PC用とスマホ用 | **同じファイル**（別のモバイル用動画はない）。ページ読み込み時のリクエストは1回（206、bytes 0-22363619） |
+
+**映像の内容（フレームを抜き出して確認）**
+
+| 時刻 | 平均輝度（0〜255） | 様子 |
+|---|---|---|
+| 0.00秒 | 245.0 | ほぼ真っ白 |
+| 0.25秒 | 230.8 | 白からフェードイン中 |
+| 0.5秒 | 216.7 | フェードイン中 |
+| 1〜15.5秒 | 193〜207 | サイト画面の操作デモ（テキスト選択枠やカーソルが見える） |
+| 16.5秒 | 212.8 | 白へフェードアウト中 |
+| 16.8秒 | 232.0 | フェードアウト中 |
+| 16.95秒 | 241.8 | ほぼ真っ白 |
+
+→ 末尾で白にフェードアウトし、先頭も白から始まるので、ループのつなぎ目が目立ちません。先頭フレームと最終フレームの平均絶対差は RGB で [2.86, 3.25, 3.52] でした。
+
+### 2.2 Macフレーム画像
+
+| 項目 | 値 |
+|---|---|
+| 元画像 | `https://storage.googleapis.com/studio-design-asset-files/projects/V5a74Ny3WR/s-2078x1465_v-frms_webp_de2f0c08-f1ca-4ec8-b696-894f7769daee.png` |
+| 実体 | 拡張子は `.png` だが中身は **PNG**（ffprobe: png, 2078×1465, rgba）。265,397 バイト |
+| 縮小版 | `_small.webp`（600×423, 3,964B）／`_middle.webp`（1200×846, 9,426B）／`_regular.webp`（1800×1269, 17,060B）。いずれも WebP・アルファ付き |
+| 使用状況 | 1440px：`_middle`／1280・1024px：`_middle`／769px以下：`_small`（1920pxでは `_regular`） |
+| 透過 | 周囲は透過。画面部分は**黒く塗りつぶされている**（不透明）。動画が読み込まれる前に画面が黒く見えるのはこのため |
+| 描き方 | CSSやSVGではなく**画像1枚**。MacBook の画面ベゼルと下部の本体（キーボード側の縁）が描かれている |
+
+### 2.3 アイコンフォント
+
+- ボタンのアイコンは **Material Icons** フォントの文字（リガチャ）`play_arrow` / `pause` です。
+- `@font-face` は `https://storage.googleapis.com/production-os-assets/assets/material-icons/1629704621943/MaterialIcons-Regular.woff2`。
+- `.material-icons { display:flex; font-family: Material Icons; font-size:24px; … }`
+
+---
+
+## 3. Macフレームと動画・ボタンのレイアウト＆CSS詳細
+
+### 3.1 重なり順（レイヤー）
+
+```
+div._c716（PC用フレームの入れ物, position:relative）
+├─ img._c717（Macフレーム画像）                         … 背面
+└─ div._c718（position:absolute; inset:0; z-index:1）   … 前面。フレーム全体に重なる
+   └─ sd-video-player._c719（position:relative）
+      ├─ sd-video._c720 > video
+      └─ button._c93（position:absolute）               … 動画の上
+```
+
+- 動画中央で `elementsFromPoint` を実行した結果：`video` → `sd-video` → `sd-video-player` → `div._c718` → `img._c717（フレーム画像）` → `div._c716`。**動画がフレーム画像より手前**にあります。
+- フレーム画像の画面部分が黒いので、動画の読み込み前は黒い画面に見えます。
+
+### 3.2 フレームに対する動画の位置合わせ
+
+どの画面幅でも、動画（プレーヤー）はフレーム画像に対して**中央**に置かれ、比率は一定でした。
+
+| 項目 | フレーム画像に対する割合（実測） |
+|---|---|
+| プレーヤーの幅 | **86%** |
+| プレーヤーの高さ | **79.5%** |
+| 左・右の余白 | 各 **7%** |
+| 上・下の余白 | 各 **10.25%** |
+| ラッパーの配置 | `align-content: center; justify-content: center; align-items: center`（実測の computed 値） |
+
+- プレーヤーの比率：86 / 79.5 × (2078 / 1465) ≒ 1.5344。動画自体の比率 1654 / 1080 ≒ 1.5315 よりわずかに横長です。
+- そのため `<video>` は高さいっぱいに広がり、幅は比率どおりになるので、`sd-video` より少し狭くなります。差は右端に出ます（1440pxで 1.72px、1920pxで 2.31px、393pxで 0.63px）。`object-fit: contain`。
+- `sd-video` と `sd-video-player` の角丸は **上側だけ 10px**（`border-radius: 10px 10px 0 0`）。`sd-video` は `overflow: hidden`。Mac画面の上側の角丸に合わせています。下側は角丸なし。
+- PC（1440px以上を含む）では Mac の右側が画面外にはみ出します（1440pxで右に 252px、1920pxで 336px はみ出し）。ルート要素 `._c0` の `overflow: clip` で切り取られ、横スクロールは出ません（`scrollWidth` = 画面幅）。
+
+### 3.3 再生／停止ボタンの見た目
+
+| 項目 | PC用ボタン `button._c93`（769px以上） | スマホ用ボタン `button._c77`（768px以下） |
+|---|---|---|
+| 位置 | 動画の**左下**。`inset: auto auto 7px 7px`（左 7px・下 7px） | 動画の**右下**。`inset: auto 4px 4px auto`（右 4px・下 4px） |
+| サイズ | 24 × 24 px | 18 × 18 px |
+| 形 | `border-radius: 50%`（正円） | 同左 |
+| 背景 | `rgb(255,255,255)`（白） | 同左 |
+| アイコン | Material Icons 12px、色 `rgb(34,34,34)` | Material Icons 8px、色 `rgb(34,34,34)` |
+| 影・枠線 | なし（`box-shadow: none`、border なし） | 同左 |
+| 透明度 | `opacity: 1`（常に表示） | 同左 |
+| カーソル | `pointer` | `pointer` |
+| 文字選択 | `user-select: none` | 同左 |
+| トランジション | `all 0.3s cubic-bezier(0.4, 0.4, 0, 1)` | 同左 |
+| 配置基準 | `sd-video-player`（`position: relative`） | 同左 |
+| クリック判定 | **円の内側だけ**（`border-radius` により四隅は判定外。4.4参照） | 同左 |
+
+1440px での実測座標（ページ左上から）：ボタン [732.8, 714.4, 24, 24]、アイコン [738.8, 720.4, 12, 12]。
+393px での実測座標：ボタン [329.2, 400.6, 18, 18]、アイコン [334.2, 405.6, 8, 8]。
+
+### 3.4 ブレークポイントと表示切り替え
+
+本番CSSにあるメディアクエリは `(max-width: 1280px)`、`(max-width: 768px)`、`(max-width: 480px)`、`(max-width: 360px)` です。
+
+| 画面幅 | 表示されるMac | フレームの幅指定 | ボタン |
+|---|---|---|---|
+| 1281px 以上 | PC用 `._c716` | `width: calc(72.15% - …)`、`margin-top: -54px` | 左下 24px |
+| 769〜1280px | PC用 `._c716` | `width: calc(60% - …)`（1280px以下） | 左下 24px |
+| 481〜768px | スマホ用 `._c698` | `width: calc(80% - …)`、`margin-top: -30px` | 右下 18px |
+| 361〜480px | スマホ用 `._c698` | `width: calc(95% + 32px - …)`、`margin: -20px -16px 0` | 右下 18px |
+| 360px 以下 | スマホ用 `._c698` | 同上 | 右下 18px |
+
+表示切り替えの仕組み：
+
+- PC用 `._c716` は `_p8b`（基本 `display:flex`）を持ち、768px以下で `_pb0 { display:none }`、480px以下で `_pcu { display:none }`、360px以下で `_pda { display:none }` になります。
+- スマホ用 `._c698` は `_p8`（基本 `display:none`）を持ち、768px以下で `_pb1 { display:flex }`、480px以下で `_pcv { display:flex }`、360px以下で `_pdb { display:flex }` になります。
+- **769px と 768px の間で PC用 ⇄ スマホ用が入れ替わります。** 1280px・480px・360px の境目はサイズや余白の調整だけで、ボタンの位置や大きさ、動画の挙動は変わりません。
+
+### 3.5 画面幅ごとの実測値
+
+座標はページ左上からの px（小数1桁）。
+
+| 画面幅 | 表示 | フレーム画像 | プレーヤー（動画枠） | `<video>` の幅 | ボタン | ボタン位置 |
+|---|---|---|---|---|---|---|
+| 1920 | PC用 | [870.7, 88, 1385.3, 976.6] | [967.7, 188.1, 1191.3, 776.4] | 1189.0 | 24×24 | 左下 |
+| 1440 | PC用 | [653.0, 88, 1039.0, 732.5] | [725.8, 163.1, 893.5, 582.3] | 891.8 | [732.8, 714.4, 24, 24] | 左下 |
+| 1281 | PC用 | [580.9, 88.5, 924.2, 651.6] | [645.6, 155.3, 794.8, 518.0] | 793.3 | 24×24 | 左下 |
+| 1280 | PC用 | [580.5, 145.5, 768.0, 541.4] | [634.2, 201.0, 660.5, 430.4] | 659.2 | 24×24 | 左下 |
+| 1024 | PC用 | [464.4, 184.1, 614.4, 433.1] | [507.4, 228.5, 528.4, 344.3] | 527.3 | 24×24 | 左下 |
+| 769 | PC用 | [348.7, 264.3, 461.4, 325.3] | [381.0, 297.6, 396.8, 258.6] | 396.0 | 24×24 | 左下 |
+| 768 | SP用 | [144.0, 272.0, 480.0, 338.4] | [177.6, 306.7, 412.8, 269.0] | 412.0 | 18×18 | 右下 |
+| 600 | SP用 | [92.0, 272.0, 416.0, 293.3] | [121.1, 302.0, 357.8, 233.1] | 357.0 | 18×18 | 右下 |
+| 481 | SP用 | [80.1, 272.0, 320.8, 226.2] | [102.5, 295.2, 275.9, 179.8] | 275.3 | 18×18 | 右下 |
+| 480 | SP用 | [18.8, 195.0, 442.4, 311.9] | [49.8, 226.9, 380.5, 247.9] | 379.7 | 18×18 | 右下 |
+| 393 | SP用 | [16.6, 195.0, 359.8, 253.6] | [41.8, 221.0, 309.4, 201.6] | 308.8 | [329.2, 400.6, 18, 18] | 右下 |
+| 361 | SP用 | [15.8, 195.0, 329.3, 232.2] | [38.9, 218.8, 283.2, 184.6] | 282.6 | 18×18 | 右下 |
+| 360 | SP用 | [15.8, 195.0, 328.4, 231.5] | [38.8, 218.7, 282.4, 184.0] | 281.8 | 18×18 | 右下 |
+| 320 | SP用 | [14.8, 187.8, 290.4, 204.7] | [35.1, 208.7, 249.7, 162.8] | 249.2 | 18×18 | 右下 |
+
+### 3.6 PC（1440px）とスマホ（393px）の比較表
+
+| 項目 | PC 1440×900 | スマホ 393×852 |
+|---|---|---|
+| 表示されるセット | `._c716` › `sd-video-player._c719` | `._c698` › `sd-video-player._c701` |
+| Macの配置 | 右側。右側が画面外にはみ出す | 見出しの下、中央。全体が見える |
+| フレーム画像 | 1039.0 × 732.5 | 359.8 × 253.6 |
+| 動画枠 | 893.5 × 582.3 | 309.4 × 201.6 |
+| ボタン | 左下、24px、アイコン12px、余白7px | 右下、18px、アイコン8px、余白4px |
+| 操作 | マウスクリック | タップ |
+| ボタンに付いている解析用リスナー | `mousedown`（capture、HubSpot） | `touchstart`（capture、HubSpot） |
+| タップ時のハイライト色（computed） | `rgba(0,0,0,0.18)` | `rgba(51,181,229,0.4)` |
+| 再生・停止のロジック | 同じ | 同じ |
+| 動画ファイル | 同じ | 同じ |
+
+### 3.7 関係するCSSルール原文
+
+```css
+/* 基本 */
+sd-video { display: block; overflow: hidden; object-fit: contain; }
+sd-video > video { display: block; max-width: 100%; max-height: 100%; object-fit: inherit; }
+
+/* アイコンの切り替え */
+sd-video-player:not([is-playing]) [slot=pause] { display: none !important; }
+sd-video-player[is-playing] [slot=play] { display: none !important; }
+
+/* ホバー */
+._c77:hover { background: #e9e8e6ff; --ha: 1; }
+._c93:hover { background: #e9e8e6ff; --ha: 1; }
+
+/* サイズ・配置 */
+._p19 { height: 79.5%; width: 86%; max-width: 86%; }          /* プレーヤー */
+._pv  { height: 100%; width: 100%; max-width: 100%; }         /* sd-video */
+._p1h { width: calc(72.15% - (var(--gap-h) * 0.28)); max-width: calc(72.15% - (var(--gap-h) * 0.28)); } /* PC用フレーム */
+._p1h { margin: -54px 0px 0px; }
+._p1i { height: 24px; width: 24px; }
+._p1i { background: #FFFFFF; }
+._p1i { bottom: 7px; left: 7px; right: auto; top: auto; }    /* PC用ボタン：左下 */
+._p31 { border-radius: 10px 10px 0px 0px; }
+._p32 { border-radius: 50%; }
+._p5j { bottom: 0px; left: 0px; right: 0px; top: 0px; }      /* 重ね用ラッパー */
+._p5n { position: absolute; }
+._p5o { z-index: 1; }
+._p5s { color: rgb(34, 34, 34); }                            /* アイコン色 */
+._p6d { font-size: 12px; }                                  /* アイコンサイズ */
+._p8  { display: none; }                                    /* スマホ用フレームを基本は隠す */
+._p8b { display: flex; }
+
+@media (max-width: 1280px) {
+  ._p1h { width: calc(60% - (var(--gap-h) * 0.4)); max-width: calc(60% - (var(--gap-h) * 0.4)); }
+}
+@media (max-width: 768px) {
+  ._p4r { margin: -30px 0px 0px; }
+  ._p4r { width: calc(80% - (var(--gap-h) * 0.2)); max-width: calc(80% - (var(--gap-h) * 0.2)); }
+  ._c77 { height: 18px; width: 18px; }
+  ._c77 { bottom: 4px; left: auto; right: 4px; top: auto; }  /* スマホ用ボタン：右下 */
+  ._pb3 { align-content: flex-start; align-items: flex-start; justify-content: flex-end; }
+  ._pb0 { display: none; }                                  /* PC用を隠す */
+  ._pb1 { display: flex; }                                  /* スマホ用を表示 */
+  ._paw { font-size: 8px; }                                 /* スマホ用アイコン */
+}
+@media (max-width: 480px) {
+  ._p4r { width: calc(95% + 32px - (var(--gap-h) * 0.05)); max-width: calc(95% + 32px - (var(--gap-h) * 0.05)); }
+  ._p4r { margin: -20px -16px 0px; }
+}
+```
+
+※ `._pb3` は PC用ラッパー `._c718` に付いていますが、`._c718` は768px以下では非表示です。表示中のラッパーの computed 値は、どの幅でも中央揃えでした。
+
+---
+
+## 4. 再生・停止および全インタラクション挙動
+
+### 4.1 初期ロード時
+
+PC 1440px で、ページ内に仕込んだイベント記録と一定間隔のサンプリングで追った結果です（時刻はナビゲーション開始からの目安。回線状況で前後します）。
+
+| タイミング（目安） | 起きたこと |
+|---|---|
+| 〜0.6秒 | `<html>` に `loadingPGZF5VTC` クラスが付き、`visibility: hidden !important` でページ全体が非表示 |
+| 約0.6〜0.7秒 | カスタム要素が動き、`<video loop autoplay playsinline width="1654" style="aspect-ratio: 1654 / 1080;">` が作られる。この時点で `<video>` に `src` はまだない |
+| 約0.7秒 | `sd-video-player` の初期化で、ボタンの `aria-label` が `"Play"` になる（`is-playing` なし → ▶アイコン表示） |
+| 約0.9秒 | `loadingPGZF5VTC` が外れ、ページが表示される |
+| 約1.3〜1.8秒 | ヒーロー部分の `visibility` が `visible` になる。**Mac画面は黒**、左下のボタンは白い丸に**黒い ▶** |
+| 約5.16秒 | `window.load`（`document.readyState` = complete） |
+| 約5.18秒 | `sd-video` の IntersectionObserver 経由で `loadVideo()`。`<video>` に `src`（`#t=0.01` 付き）が入り、`play()` が呼ばれる |
+| 同時 | `play` イベント → `sd-video-player` に `is-playing` が付き、ボタンの `aria-label` が `"Play"` → `"Pause"` に変わる（**❚❚アイコンに切り替わる**） |
+| 約5.50秒 | `loadedmetadata`。一時的な `width` と `aspect-ratio` が削除される。`#t=0.01` により seeking → seeked（0.01秒付近から開始） |
+| 約5.5〜6.5秒 | 読み込み途中で `waiting` ⇄ `playing` を数回繰り返す |
+| 約6.9秒 | `canplaythrough` |
+| 以降 | 自動再生を継続。映像は白からフェードインして始まる |
+
+- スマホ393pxでも流れは同じでした（`load` 約5.65秒 → `src` 設定 → `play` → `is-playing` 付与 → `aria-label="Pause"`）。
+- 動画専用のフェードインやアニメーションはありません（opacity は常に 1、transform なし、animation なし）。見た目の変化はページ全体の表示切り替えと、映像自体の白からのフェードインだけです。
+- **読み込み前にボタンを押した場合**：ボタンが見えていて `src` がまだない時点でクリックすると、すぐに `src` が設定されて再生が始まり、ボタンは ❚❚ になりました。これは `<sd-video>` が `<video>` の `play` イベントで「まだ読み込んでいなければ読み込む」処理をしているためです（6.2参照）。
+
+### 4.2 ボタンのクリック（タップ）
+
+PC（マウスクリック）とスマホ（タップ）で同じ結果でした。
+
+**1回目のクリック：再生 → 一時停止**
+
+| 項目 | クリック前 | クリック後 |
+|---|---|---|
+| `video.paused` | `false` | `true` |
+| `video.currentTime` | 例 2.659 | 例 2.694（**その位置で止まる**。1.5秒後も 2.694 のまま） |
+| `sd-video-player` の `is-playing` | あり | **外れる** |
+| ボタンの `aria-label` | `"Pause"` | `"Play"` |
+| 表示アイコン | `pause`（❚❚） | `play_arrow`（▶） |
+| `[slot=pause]` | `display:flex` | `display:none` |
+| `[slot=play]` | `display:none` | `display:flex` |
+| ボタンの背景 | 白 | マウスが乗ったままなので `#e9e8e6`（ホバー色） |
+| フォーカス | `body` | ボタンに移る（ただし `:focus-visible` ではないので枠線は出ない） |
+
+イベントの順番：`click`（対象はアイコンの `span`、`defaultPrevented: true`）→ `video` の `pause` → `sd-video-player` から `video-state-change`（`detail: { isPlaying: false }`、bubbles: true）
+
+**2回目のクリック：一時停止 → 再生**
+
+| 項目 | 結果 |
+|---|---|
+| `video.paused` | `false` |
+| `video.currentTime` | 止めた位置から続く（例 2.694 → 再生開始時 2.696）。**先頭には戻らない** |
+| `is-playing` | 再び付く |
+| `aria-label` | `"Pause"` |
+| 表示アイコン | `pause`（❚❚） |
+
+イベントの順番：`click`（`defaultPrevented: true`）→ `play` → `video-state-change`（`{ isPlaying: true }`）→ `playing`
+
+- アイコンの切り替えにアニメーションはなく、即座に入れ替わります（`display` の切り替えのみ）。
+- ボタンの `click` ハンドラー内で `preventDefault()` が呼ばれているため、`click` イベントは `defaultPrevented: true` になります（切り替え処理自体は通常どおり実行されます）。
+
+### 4.3 連打・ダブルクリック
+
+- 約60〜70ms間隔で6回連続クリック → 6回とも切り替わり、偶数回なので**再生中に戻った**。
+- 続けて5回 → 奇数回なので**一時停止**になった。
+- ダブルクリック（一時停止中に実施）→ 1回目で再生、2回目で一時停止。`play` → `playing` → `pause` の順に発生し、最終的に元の一時停止状態。`currentTime` は変わらない（4.639 のまま）。
+- → **連打しても取りこぼしやロックはなく、クリックのたびに切り替わります。**
+
+### 4.4 クリック判定範囲（どこを押すと止まるか）
+
+各場所をクリック／タップし、`video.paused` が変わるかを確認しました。
+
+| 押した場所 | PC 1440px | スマホ 393px（タップ） |
+|---|---|---|
+| ボタンの中央 | **切り替わる** | **切り替わる** |
+| ボタンの円の内側の端 | **切り替わる** | **切り替わる** |
+| ボタンの正方形の四隅（円の外側） | 変化なし（下の `video` が対象になる） | 変化なし |
+| ボタンのすぐ外側（4px） | 変化なし | 変化なし |
+| 動画の中央 | 変化なし（再生継続） | 変化なし（再生継続） |
+| 動画の左上付近 | 変化なし | 変化なし |
+| 動画の左下付近（ボタンから離れた所） | 変化なし | 変化なし |
+| Macフレームの左ベゼル | 変化なし | 変化なし |
+| Macフレームの上ベゼル | 変化なし | 変化なし |
+| Macフレーム下部の本体部分 | ― | 変化なし |
+
+- ボタンの当たり判定を 2px 刻みで調べると、**円形**でした（角丸で切り取られた四隅は対象外）。
+- 動画本体には `click-to-play` がなく、`sd-video` にもクリックリスナーがないため、**動画をクリックしても止まりません**。
+- ボタン以外を押しても、ページ遷移や見た目の変化はありませんでした。
+
+### 4.5 ホバー・押下中（PC）
+
+| 状態 | 背景色 | その他 |
+|---|---|---|
+| 通常 | `rgb(255,255,255)` | opacity 1、transform なし、影なし |
+| ボタンにホバー | `rgb(233,232,230)` = `#e9e8e6` | 大きさ・透明度・影・アイコン色（`rgb(34,34,34)`）は変化なし。`--ha: 1` が設定される |
+| ホバーしたまま押下（mousedown中） | `#e9e8e6` | 押下専用の見た目はない。**押している間は切り替わらず、click（離した時）で切り替わる** |
+| 動画部分にホバー | ボタンは白のまま | ボタンの表示・非表示や見た目は変わらない。動画のカーソルは `auto` |
+
+ホバー時の色の変化（0.3秒、`cubic-bezier(0.4, 0.4, 0, 1)`）：
+
+| 経過 | ホバー開始後の背景 | ホバー終了後の背景 |
+|---|---|---|
+| 約16ms | rgb(255,255,255) | rgb(233,232,230) |
+| 約48ms | rgb(252,252,251) | rgb(236,235,234) |
+| 約110ms | rgb(241,240,239) | rgb(247,247,246) |
+| 約175ms | rgb(235,234,232) | rgb(253,253,253) |
+| 約240ms | rgb(233,232,230) | rgb(255,255,255) |
+| 約300ms以降 | rgb(233,232,230) | rgb(255,255,255) |
+
+スマホ（タッチエミュレーション）では、ボタンをタップした後もしばらく `:hover` が残り、背景が `#e9e8e6` のままでした。動画部分をタップすると白に戻りました（モバイルブラウザ特有の「タップ後のホバー残り」）。
+
+### 4.6 キーボード操作・フォーカス
+
+**Tab キーの順番（1440px）**
+
+1. ヘッダーの「法人向け製品紹介サイト」
+2. 「導入事例」
+3. 「お役立ち資料」
+4. 「サポート」
+5. 「お問い合わせ」
+6. 「法人向け製品資料」
+7. ヒーローの「法人向け製品資料を受け取る」
+8. 「自社での活用を相談する」
+9. **ヒーロー動画の再生／停止ボタン**（`button._c93`）
+10. その次は下のセクションのリンク
+
+
+**フォーカス時の見た目**
+
+- Tab でフォーカスすると `:focus-visible` になり、ブラウザ標準のフォーカスリングが出ます（computed: `outline: rgb(0,0,0) auto 3px`、offset 0）。サイト独自のフォーカススタイルはありません。
+- マウスでクリックした場合はボタンにフォーカスが移りますが、`:focus-visible` ではないためリングは出ません（`outline-style: none`）。
+
+**キー操作の結果（ボタンにフォーカスがある状態）**
+
+| キー | 結果 |
+|---|---|
+| **Enter** | **切り替わる**（再生中→停止、停止中→再生）。ネイティブの `<button>` が `click` を発生させ、その `click` を `sd-video-player` が処理する |
+| **Space** | **切り替わらない**。`keydown` で `preventDefault()` されているため、ボタンの標準のキー操作もページのスクロールも起きない（`scrollY` は 0 のまま） |
+| → / k / メディアキー | 変化なし |
+
+### 4.7 右クリック・中クリック・ドラッグ・選択
+
+| 操作 | 結果 |
+|---|---|
+| 動画を右クリック | `contextmenu` は止められていない（ブラウザ標準のメニューが出る）。再生状態は変わらない |
+| ボタンを右クリック | 同上。再生状態は変わらない |
+| ボタンを中クリック | 切り替わらない。ボタンにフォーカスが移り、リングが出る |
+| 動画上でドラッグ | 文字選択は発生しない（選択文字列は空）。動画自体はドラッグ不可（`draggable: false`）。再生状態は変わらない |
+| `user-select` | ボタン `none` ／ 動画 `auto` |
+| フレーム画像 | `draggable: true`（画像の既定） |
+
+### 4.8 ループ（動画の末尾）
+
+再生したまま末尾まで進めたときの記録：
+
+| 時刻 | currentTime | 状態 |
+|---|---|---|
+| 末尾直前 | 16.722 → 16.987 | 再生中 |
+| 末尾到達 | `seeking`（ct 0）→ `seeked`（ct 0.001）→ `playing` | 0秒へ戻る |
+| その後 | 0.088 → 0.211 … | 再生継続 |
+
+- `loop` 属性により、末尾で **0秒** に戻ります（読み込み時の `#t=0.01` ではなく 0）。
+- `ended` イベントは発生しません。
+- `pause` も発生しないため、`is-playing` と `aria-label="Pause"`、❚❚アイコンはそのままです。
+- 末尾近く（15.835秒）で一時停止 → 3秒経っても 15.835 のまま → 再開すると続きから進み、末尾で 0 秒へループしました。
+
+### 4.9 スクロールで画面外に出たとき
+
+PC・スマホとも同じ結果でした。
+
+| 操作 | 結果 |
+|---|---|
+| 再生中に 300 → 600 → 900 → 1500 → 3000 → 6000px とスクロール | ずっと再生継続。currentTime は進み続ける |
+| 画面外で3秒待つ | 再生継続 |
+| 先頭へ戻る | 再生継続（位置もそのまま進行） |
+| 手動で一時停止 → 4000px スクロール | 一時停止のまま（currentTime も保持） |
+| 手動で一時停止したまま先頭へ戻る | **一時停止のまま**。自動で再生は再開しない |
+
+→ 画面外での自動停止や、戻ったときの自動再開はありません。`sd-video` の IntersectionObserver は**最初の読み込み（遅延読み込み）にだけ**使われ、読み込み後は解除されます。
+
+### 4.10 タブの非表示
+
+- ヒーロー動画を制御するスクリプトに、`visibilitychange` で再生・停止を切り替える処理はありません（スクリプト内の `visibilitychange` はフォント再読み込み用）。
+- ヘッドレスChromeでは、別タブを前面にしても `document.visibilityState` が `visible` のままで、実際に非表示にはなりませんでした。そのため「本当にタブが隠れたとき」のブラウザ側の挙動は確認できていません（付録A参照）。別タブを前面にしている間も再生は続いていました。
+
+### 4.11 画面幅を変えてPC用⇄スマホ用が切り替わるとき
+
+PC 1440px で PC用動画を一時停止（3.04秒）してから、画面幅を変えた結果です。
+
+| 画面幅 | PC用 `_c720` | スマホ用 `_c702` |
+|---|---|---|
+| 1440（開始時） | 表示・再生中 3.01秒 | 非表示・停止 0秒（未読み込み） |
+| 1440（一時停止後） | 表示・**停止 3.04秒** | 非表示・停止 0秒 |
+| 1024 | 表示・停止 3.04秒 | 非表示・停止 0秒 |
+| **768** | 非表示・停止 3.04秒 | **表示・再生中 1.12秒**（ここで初めて読み込まれ自動再生） |
+| 393 | 非表示・停止 3.04秒 | 表示・再生中 2.68秒 |
+| 800 | **表示・停止 3.04秒**（停止状態を保持） | 非表示だが**再生継続** 4.25秒 |
+| 1440 | 表示・停止 3.04秒 | 非表示だが再生継続 5.78秒 |
+
+→ PC用とスマホ用は**別々の動画**なので、片方を止めても、画面幅を変えて出てきたもう片方は自分の状態（初期状態なら自動再生）で表示されます。隠れた側の動画も、再生中なら再生を続けます。
+
+### 4.12 視差効果を減らす設定（prefers-reduced-motion）
+
+- `reducedMotion: 'reduce'` で開いても、動画は通常どおり自動再生されました（`paused: false`）。
+- ボタンのトランジションも `0.3s` のままでした。
+
+---
+
+## 5. 状態遷移表＆イベントフロー
+
+### 5.1 状態遷移表
+
+| 現在の状態 | きっかけ | 次の状態 | 見た目・属性の変化 |
+|---|---|---|---|
+| 未読み込み（停止・src なし） | ページ表示 | 未読み込み | 黒画面、ボタンは ▶、`aria-label="Play"` |
+| 未読み込み | `window.load` 後に画面内と判定 | 再生中 | `src` 設定、自動再生、❚❚、`is-playing` 付与、`aria-label="Pause"` |
+| 未読み込み | ボタンをクリック | 再生中 | `play()` → `play` イベントで読み込み開始 → 再生 |
+| 再生中 | ボタンをクリック／タップ | 一時停止 | その位置で停止、▶、`is-playing` 削除、`aria-label="Play"` |
+| 再生中 | ボタンにフォーカスして Enter | 一時停止 | 同上 |
+| 再生中 | Space | 再生中（変化なし） | なし |
+| 再生中 | 動画・フレーム・余白をクリック | 再生中（変化なし） | なし |
+| 再生中 | 末尾に到達 | 再生中（0秒から） | 変化なし |
+| 再生中 | 画面外へスクロール／戻る | 再生中（変化なし） | なし |
+| 一時停止 | ボタンをクリック／タップ | 再生中 | 続きから再生、❚❚、`is-playing` 付与、`aria-label="Pause"` |
+| 一時停止 | ボタンにフォーカスして Enter | 再生中 | 同上 |
+| 一時停止 | Space・動画クリック・スクロール | 一時停止（変化なし） | なし（止めた位置を保持） |
+| PC用を一時停止 | 768px以下へリサイズ | スマホ用が表示され再生中 | 別の動画なので状態は引き継がれない |
+
+### 5.2 イベントフロー
+
+```mermaid
+flowchart TD
+  A[HTML読み込み] --> B[sd-video が video 要素を生成<br/>loop autoplay playsinline muted]
+  B --> C[sd-video-player が初期化<br/>button に aria-label=Play<br/>click / keydown を登録]
+  C --> D{window.load 完了?}
+  D -- いいえ --> C
+  D -- はい --> E[IntersectionObserver<br/>rootMargin 100%]
+  E -- 画面内 --> F[loadVideo: video.src 設定<br/>autoplay なので play]
+  E -- 画面外の非表示セット --> Z[読み込まない]
+  F --> G[play イベント]
+  G --> H[is-playing 付与<br/>aria-label=Pause<br/>❚❚ 表示<br/>video-state-change true]
+  H --> I[再生中・ループ]
+  I -- ボタン click / Enter --> J[video.pause]
+  J --> K[pause イベント]
+  K --> L[is-playing 削除<br/>aria-label=Play<br/>▶ 表示<br/>video-state-change false]
+  L -- ボタン click / Enter --> M[video.play]
+  M --> G
+  I -- 末尾 --> I
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> 未読み込み: ページ表示（黒画面・▶）
+  未読み込み --> 再生中: load後に自動再生 / ボタン押下
+  再生中 --> 一時停止: ボタン click・tap / Enter
+  一時停止 --> 再生中: ボタン click・tap / Enter（続きから）
+  再生中 --> 再生中: ループ（0秒へ）・スクロール・動画クリック・Space
+  一時停止 --> 一時停止: スクロール・動画クリック・Space
+```
+
+---
+
+## 6. JavaScript実装・イベントリスナー解析
+
+### 6.1 CDPで取得したイベントリスナー
+
+`DOMDebugger.getEventListeners` の結果です。
+
+| 対象 | PC 1440px | スマホ 393px | 役割 |
+|---|---|---|---|
+| `button` | `mousedown`（capture）, `click`, `keydown` | `touchstart`（capture）, `click`, `keydown` | `click` と `keydown` は `sd-video-player` のもの。capture の `mousedown` / `touchstart` は **HubSpot のアクセス解析**（`hstc.autotrack.addClickListeners_`、`matchMedia("(pointer: coarse)")` で切り替え）で、再生には関係しない |
+| `video` | `play`×2, `pause`×2, `ended`×2, `error`×2 | 同じ | `sd-video` 自身の処理と、`sd-video-player` の状態同期 |
+| `sd-video` | なし | なし | `click-to-play` がないため |
+| `sd-video-player` | なし | なし | |
+| `[slot=play]` / `[slot=pause]` | なし | なし | |
+| 重ね用ラッパー・フレーム・ヒーロー | なし | なし | |
+| `window` | `load`, `scroll`, `resize` など | 同じ | `load` は `sd-video` の遅延読み込み開始に関係 |
+| `document` | `visibilitychange` など多数 | 同じ | 動画の再生制御用のものは見当たらない |
+
+### 6.2 `<sd-video>` の実装（本番のインラインスクリプトより）
+
+本番HTMLに埋め込まれたスクリプト（約68KB）の中で `customElements.define("sd-video", …)` されています。ヒーロー動画に関係する部分を、処理の流れとして整理します（難読化されているため、処理内容を要約）。
+
+1. **要素の生成**：接続時に、子の `<video>` がなければ作る。`muted` / `loop` / `autoplay` 属性があれば `video` の同名プロパティを true にする。`playsInline` は `autoplay` か `playsinline` があれば true。
+2. **場所の確保**：`src` のファイル名 `s-1654x1080_…` から幅と高さを読み取り、メタデータ取得まで `width="1654"` と `aspect-ratio: 1654 / 1080` を付ける。`loadedmetadata` で外す。
+3. **遅延読み込み**：`document.readyState === "complete"` なら IntersectionObserver（`rootMargin: "100%"`, `threshold: 0`）を開始。まだなら `window.load` 後に開始する。画面内に入ったら `loadVideo()` を呼び、監視を解除する。
+4. **`loadVideo()`**：`isLoaded = true`、`video.src = src属性`、`autoplay` があれば `play()`。
+5. **クリック再生**：`click-to-play` か `click-target` がある場合だけ、クリックや Enter / Space で切り替える処理を付ける。**ヒーローの動画にはどちらもない**ので、動画本体のクリックでは切り替わらない。
+6. **`play` イベント**：まだ読み込んでいなければ `loadVideo()` を呼ぶ。
+7. 要素が外されたときは `pause()` する。
+
+### 6.3 `<sd-video-player>` の実装
+
+`customElements.define("sd-video-player", …)` の処理内容です。
+
+1. **初期化**：接続時（または次のフレーム）に1回だけ実行。ボタンがあれば `aria-label="Play"` を設定し、`click` と `keydown` を登録する。
+2. **`video` の監視**：`sd-video` の中に `<video>` が追加されるのを MutationObserver で監視し、`play` / `pause` / `ended` を購読する。すでに再生中なら再生状態として反映する。
+3. **ボタンの `click`**：`preventDefault()` して切り替え。`video` がなければ `sd-video.click()`。停止中なら `play()`、再生中なら `pause()`。
+4. **ボタンの `keydown`**：キーが **Space のときだけ `preventDefault()`**。切り替え処理は呼ばない。→ **Space では切り替わらない**。Enter はネイティブの `<button>` が `click` を出すので切り替わる。
+5. **状態の反映**：`play` で `is-playing` を付け `aria-label="Pause"`、`pause` / `ended` で `is-playing` を外し `aria-label="Play"`。さらに `video-state-change`（`detail: { isPlaying }`）を bubbles: true で発火する。
+
+補助関数：
+
+```js
+// is-playing の付け外し
+(el, isPlaying) => { if (isPlaying) el.setAttribute("is-playing", ""); else el.removeAttribute("is-playing"); }
+// ボタンの aria-label
+(button, isPlaying) => { button.setAttribute("aria-label", isPlaying ? "Pause" : "Play"); }
+```
+
+### 6.4 アイコン切り替えのCSS
+
+```css
+sd-video-player:not([is-playing]) [slot=pause] { display: none !important; }
+sd-video-player[is-playing] [slot=play] { display: none !important; }
+```
+
+| `is-playing` | 表示されるアイコン | 意味 |
+|---|---|---|
+| あり | `[slot=pause]` の `pause`（❚❚） | 再生中。押すと止まる |
+| なし | `[slot=play]` の `play_arrow`（▶） | 停止中。押すと再生 |
+
+---
+
+## 7. そのまま再現するための実装チェックリスト
+
+**構造**
+- [ ] Macフレーム画像（2078×1465、画面部分は黒）を置き、その上に `position:absolute; inset:0; z-index:1` のラッパーを重ねる
+- [ ] ラッパーは flex で中央揃え。中に動画プレーヤーを置き、幅86%・高さ79.5%にする
+- [ ] PC用（ボタン左下）とスマホ用（ボタン右下）の2セットを用意し、769px以上／768px以下で切り替える
+- [ ] プレーヤーは `position: relative`、角丸は上側のみ 10px、`overflow: hidden`
+
+**動画**
+- [ ] `<video>` に `loop autoplay playsinline`、JSで `muted = true`
+- [ ] `src` は `…mp4#t=0.01`
+- [ ] `controls` なし、`poster` なし
+- [ ] `window.load` 後、画面内に入ったら `src` を設定して再生（それまでは黒画面＋▶）
+- [ ] `preload` は既定（metadata）
+
+**ボタン**
+- [ ] PC：24px の白い正円、左 7px・下 7px、アイコン 12px `#222`
+- [ ] スマホ：18px の白い正円、右 4px・下 4px、アイコン 8px `#222`
+- [ ] Material Icons の `play_arrow` / `pause` を両方入れ、`is-playing` の有無で `display:none !important` を切り替える
+- [ ] `aria-label` は再生中 `"Pause"`、停止中 `"Play"`。アイコンには `aria-hidden="true"`
+- [ ] ホバーで背景 `#e9e8e6`、`transition: all 0.3s cubic-bezier(0.4, 0.4, 0, 1)`
+- [ ] 常に表示（自動で隠さない）
+
+**操作**
+- [ ] ボタンの `click` で `preventDefault()` し、再生／停止を切り替える（止めた位置から再開）
+- [ ] ボタンの `keydown` で Space のとき `preventDefault()`（Space では切り替えない）。Enter は標準の click で切り替わる
+- [ ] `video` の `play` / `pause` / `ended` で `is-playing` と `aria-label` を更新し、`video-state-change` を発火
+- [ ] 動画本体・フレームのクリックでは何もしない
+- [ ] スクロールで画面外に出ても止めない。タブ非表示での制御もしない
+- [ ] ループは `loop` 属性に任せる（末尾 → 0秒、ボタン表示は変わらない）
+
+---
+
+## 付録A. 検証できなかった項目・注意点
+
+- **タブ非表示時**：ヘッドレスChromeでは別タブを前面にしても `document.visibilityState` が `visible` のままで、CDP のライフサイクル操作も使えませんでした。そのため、実際にタブが隠れたときのブラウザ側の挙動は未確認です。サイト側のスクリプトに、タブ非表示で動画を制御する処理はありません。
+- **右クリックメニュー**：ヘッドレスではメニュー自体が表示されないため、`contextmenu` イベントが止められていないことだけを確認しました。
+- **読み込みタイミング**：初期ロードの時刻は検証環境の回線状況に左右されます。順番（load 完了 → src 設定 → 自動再生）は複数回の確認で同じでした。
+- **実機との差**：スマホの結果は Chrome のモバイルエミュレーションによるものです。iOS Safari など実機では、自動再生の可否やタップ後のホバー残りなどが異なる可能性があります。
+- **ボタン以外のヒーロー要素**：見出し・CTAボタン・背景などの挙動は本書の対象外です。

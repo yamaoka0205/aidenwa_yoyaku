@@ -56,8 +56,10 @@ main{gap:4px;padding-bottom:24px}
 .hero__consult{margin:0}
 .hero__badge-card{position:relative!important;left:auto!important;bottom:auto!important;margin-top:28px;width:min(320px,100%)}
 .device{position:relative!important;left:auto!important;top:auto!important;order:1;width:calc(100% - 48px);margin:0 auto 8px}
+.device--pc{display:none}
+.device--sp{display:block}
 .device__frame{aspect-ratio:3860/2540}
-.device__screen{left:10.829%;top:13.858%;width:78.316%;height:74.764%;border-radius:6px}
+.device__screen{left:10.829%;top:13.858%;width:78.316%;height:74.764%;border-radius:6px 6px 0 0}
 
 /* stats / flow */
 .stats{height:auto!important;padding:48px 24px 56px}

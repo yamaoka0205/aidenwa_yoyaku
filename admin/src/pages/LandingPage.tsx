@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { HeroMacVideo } from '../components/HeroMacVideo'
 
 const LP_STYLES = ['/lp/common.css', '/lp/mobile.css'] as const
 
@@ -129,12 +130,7 @@ export function LandingPage() {
       <main id="top">
 
       <section className="hero">
-        <div className="device" aria-hidden={false}>
-          <div className="device__screen" id="heroScreen" aria-label="予約台帳画面">
-            <img className="device__shot" src="/lp/assets/img/product/yoyaku-ledger-ui.jpg" alt="予約台帳の画面イメージ" />
-          </div>
-          <img className="device__frame" src="/lp/assets/img/apple/macbook-pro-14-silver.png" width="3860" height="2540" alt="MacBook Pro" />
-        </div>
+        <HeroMacVideo />
         <div className="hero__copy">
           <h1 className="hero__title">電話の予約を、<br />台帳にそのまま。</h1>
           <ul className="hero__list">

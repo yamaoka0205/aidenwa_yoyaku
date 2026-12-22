@@ -80,11 +80,23 @@ a:hover .dl__a{translate:0 2px}
 .hero__badge .n2{margin-top:6px;font-size:8px;font-weight:700;line-height:8px;letter-spacing:.08px;color:rgba(247,247,247,.8);white-space:nowrap}
 /* device mockup — Apple Design Resources Product Bezel (MacBook Pro 14") */
 .device{position:absolute;left:620px;top:110px;width:900px}
+.device--sp{display:none}
 .device__frame{position:relative;z-index:2;width:100%;height:auto;aspect-ratio:3860/2540;display:block;pointer-events:none}
-.device__screen{position:absolute;z-index:1;left:10.829%;top:13.858%;width:78.316%;height:74.764%;overflow:hidden;background:#0a0a0a;border-radius:8px}
-.device__screen video,.device__shot{display:block;width:100%;height:100%;object-fit:cover}
-.device__toggle{position:absolute;left:7px;bottom:7px;width:24px;height:24px;border-radius:50%;background:#fff;color:#222;display:grid;place-items:center}
-.device__toggle span{width:12px;height:12px}
+.device__screen{position:absolute;z-index:3;left:10.829%;top:13.858%;width:78.316%;height:74.764%;overflow:hidden;background:#0a0a0a;border-radius:8px 8px 0 0}
+.device__player{position:relative;width:100%;height:100%}
+.device__screen video,.device__shot{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+.device__toggle{position:absolute;left:7px;bottom:7px;width:24px;height:24px;border:0;border-radius:50%;background:#fff;color:#222;display:grid;place-items:center;cursor:pointer;user-select:none;transition:all .3s cubic-bezier(.4,.4,0,1)}
+.device__toggle:hover{background:#e9e8e6}
+.device__toggle span{width:12px;height:12px;display:grid;place-items:center}
+.device__toggle svg{width:12px;height:12px;display:block}
+.device__player:not([is-playing]) .device__toggle-pause{display:none!important}
+.device__player[is-playing] .device__toggle-play{display:none!important}
+@media (max-width:768px){
+  .device--pc{display:none}
+  .device--sp{display:block}
+  .device__toggle{left:auto;right:4px;bottom:4px;width:18px;height:18px}
+  .device__toggle span,.device__toggle svg{width:8px;height:8px}
+}
 .ic-play{display:none}
 .is-paused .ic-pause{display:none}.is-paused .ic-play{display:block}
 
