@@ -222,7 +222,7 @@ export function LandingPage() {
           <li className="feat__sm"><img src="/lp/assets/img/product/feat-manual.svg" width="48" height="48" alt="" /><div><h3>手動予約登録</h3><p>店頭や電話対応中でも、人数・時刻・名前の順にすぐ登録。</p></div></li>
           <li className="feat__sm"><img src="/lp/assets/img/product/feat-seat.svg" width="48" height="48" alt="" /><div><h3>席・AI予約枠</h3><p>卓単位で席構成を登録し、AIが使ってよい卓だけを開放。</p></div></li>
           <li className="feat__sm"><img src="/lp/assets/img/product/feat-hours.svg" width="48" height="48" alt="" /><div><h3>営業時間・滞在時間</h3><p>標準利用時間から終了時刻を計算し、重なりを防ぎます。</p></div></li>
-          <li className="feat__sm"><img src="/lp/assets/img/product/feat-faq.svg" width="48" height="48" alt="" /><div><h3>店舗FAQ応答</h3><p>登録したFAQの範囲で問い合わせに回答。確信がない場合は転送。</p></div></li>
+          <li className="feat__sm"><img src="/lp/assets/img/product/feat-faq.svg" width="48" height="48" alt="" /><div><h3>店舗FAQ応答</h3><p>登録したFAQの範囲で問い合わせに回答。確信がない場合は回答しません。</p></div></li>
           <li className="feat__sm"><img src="/lp/assets/img/product/feat-apply.svg" width="48" height="48" alt="" /><div><h3>セルフ申し込み</h3><p>店舗がフォームから申請。運営承認後にログイン可能。</p></div></li>
           <li className="feat__sm"><img src="/lp/assets/img/product/feat-tenant.svg" width="48" height="48" alt="" /><div><h3>店舗ごとの分離</h3><p>設定・予約・通話は店舗単位で分離。他店のデータは見えません。</p></div></li>
         </ul>
