@@ -28,6 +28,12 @@ export function formatDateFull(isoDate: string): string {
   return `${y}年${m}月${d}日（${WEEKDAYS[dt.getDay()]}）`
 }
 
+export function formatDateLedger(isoDate: string): string {
+  const [, m, d] = isoDate.split('-').map(Number)
+  const dt = new Date(Number(isoDate.slice(0, 4)), m - 1, d)
+  return `${m}月${d}日（${WEEKDAYS[dt.getDay()]}）`
+}
+
 export function buildTimeChips(open = '11:00', close = '22:00', lastStart = '20:00', step = 30): string[] {
   const toMin = (hhmm: string) => {
     const [h, mi] = hhmm.split(':').map(Number)
