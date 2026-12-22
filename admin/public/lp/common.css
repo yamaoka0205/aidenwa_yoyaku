@@ -81,8 +81,8 @@ a:hover .dl__a{translate:0 2px}
 /* device mockup — Apple Design Resources Product Bezel (MacBook Pro 14") */
 .device{position:absolute;left:620px;top:110px;width:900px}
 .device--sp{display:none}
-.device__frame{position:relative;z-index:2;width:100%;height:auto;aspect-ratio:3860/2540;display:block;pointer-events:none}
-.device__screen{position:absolute;z-index:3;left:10.829%;top:13.858%;width:78.316%;height:74.764%;overflow:hidden;background:#0a0a0a;border-radius:8px 8px 0 0}
+.device__frame{position:relative;z-index:3;width:100%;height:auto;aspect-ratio:3860/2540;display:block;pointer-events:none}
+.device__screen{position:absolute;z-index:2;left:10.80%;top:11.30%;width:78.40%;height:77.40%;overflow:hidden;background:#0a0a0a;border-radius:10px 10px 0 0}
 .device__player{position:relative;width:100%;height:100%}
 .device__screen video,.device__shot{display:block;width:100%;height:100%;object-fit:cover;background:#000}
 .device__toggle{position:absolute;left:7px;bottom:7px;width:24px;height:24px;border:0;border-radius:50%;background:#fff;color:#222;display:grid;place-items:center;cursor:pointer;user-select:none;transition:all .3s cubic-bezier(.4,.4,0,1)}

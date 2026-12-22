@@ -59,7 +59,7 @@ main{gap:4px;padding-bottom:24px}
 .device--pc{display:none}
 .device--sp{display:block}
 .device__frame{aspect-ratio:3860/2540}
-.device__screen{left:10.829%;top:13.858%;width:78.316%;height:74.764%;border-radius:6px 6px 0 0}
+.device__screen{left:10.80%;top:11.30%;width:78.40%;height:77.40%;border-radius:6px 6px 0 0}
 
 /* stats / flow */
 .stats{height:auto!important;padding:48px 24px 56px}
